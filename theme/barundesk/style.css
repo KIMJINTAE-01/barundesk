@@ -1,0 +1,71 @@
+/*
+Theme Name: 바른데스크
+Theme URI: https://barundesk.com/
+Description: 바른데스크 블로그용 Twenty Twenty-Five 자식 테마. 회백색 바탕, 먹색 글자, 초록 포인트 하나, 헤어라인 아이소메트릭 선 그림.
+Template: twentytwentyfive
+Version: 0.1.0
+Requires at least: 6.7
+Requires PHP: 7.2
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: barundesk
+*/
+
+/* 토큰은 theme.json 팔레트(--wp--preset--color--*)를 그대로 쓴다. */
+
+/* ---------- 히어로 ---------- */
+.bd-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:40px;align-items:center;padding:40px 0 8px}
+.bd-hero > *{margin-block:0}
+.bd-hero h1{margin:0 0 16px;font-size:clamp(2rem,4.6vw,2.9rem);line-height:1.25;letter-spacing:-0.03em}
+.bd-hero p{margin:0 0 24px;color:#4A4C50;max-width:32em}
+.bd-hero .wp-element-button{border-radius:999px;padding:.7em 1.4em}
+.bd-hero .is-style-outline .wp-element-button{background:transparent!important;color:var(--wp--preset--color--ink)!important;border:1px solid var(--wp--preset--color--ink)}
+
+/* ---------- 그림 상자 (글 본문에서도 사용) ---------- */
+.bd-fig{margin:0;background:var(--wp--preset--color--surface);border:1px solid var(--wp--preset--color--line);border-radius:10px;padding:18px}
+.bd-fig svg,.bd-fig img{display:block;width:100%;height:auto}
+.bd-fig figcaption{margin-top:10px;font-size:.82rem;color:var(--wp--preset--color--muted)}
+
+/* ---------- 섹션 제목 ---------- */
+.bd-section-title{margin-top:64px!important;margin-bottom:20px!important}
+
+/* ---------- 카테고리 카드 ---------- */
+.bd-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.bd-cat{display:flex;flex-direction:column;background:var(--wp--preset--color--surface);border:1px solid var(--wp--preset--color--line);border-radius:10px;padding:16px 18px;text-decoration:none!important;color:var(--wp--preset--color--ink)!important}
+.bd-cat:hover,.bd-cat:focus-visible{border-color:var(--wp--preset--color--ink);outline:none}
+.bd-cat .art{height:150px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.bd-cat .art svg{max-height:150px;max-width:100%;width:auto;height:auto}
+.bd-cat strong{font-size:1rem;font-weight:700}
+.bd-cat span{font-size:.85rem;color:var(--wp--preset--color--muted);line-height:1.5}
+
+/* ---------- 최신 글 카드 (Query Loop) ---------- */
+.bd-posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:0;list-style:none}
+.bd-posts > li{margin:0!important}
+.bd-post{height:100%;box-sizing:border-box;background:var(--wp--preset--color--surface);border:1px solid var(--wp--preset--color--line);border-radius:10px;padding:20px}
+.bd-post > *{margin-block:0}
+.bd-post .bd-post-cat{font-size:.8rem;font-weight:700}
+.bd-post .bd-post-cat a{color:var(--wp--preset--color--green);text-decoration:none}
+.bd-post .wp-block-post-title{font-size:1.1rem;line-height:1.45;margin:6px 0 8px}
+.bd-post .wp-block-post-title a{color:var(--wp--preset--color--ink);text-decoration:none}
+.bd-post .wp-block-post-title a:hover{text-decoration:underline}
+.bd-post .wp-block-post-excerpt{font-size:.9rem;color:#4A4C50;line-height:1.7}
+.bd-post .wp-block-post-excerpt__excerpt{margin:0}
+
+/* ---------- 푸터 ---------- */
+.bd-footer{background:var(--wp--preset--color--ink);color:#E9E9E6;margin-top:80px;padding:48px var(--wp--style--root--padding-right,28px) 48px var(--wp--style--root--padding-left,28px)}
+.bd-footer p{margin:0 0 8px}
+.bd-footer .bd-footer-name{font-weight:800;font-size:1.3rem}
+.bd-footer .bd-footer-note{font-size:.85rem;color:#B4B5B8}
+.bd-footer .bd-footer-links{font-size:.9rem}
+.bd-footer .bd-footer-copy{font-size:.8rem;color:#B4B5B8;margin-top:20px}
+.bd-footer a{color:#fff}
+
+/* ---------- 반응형: 860px / 520px 에서 한 단계씩 ---------- */
+@media (max-width:860px){
+	.bd-hero{grid-template-columns:1fr}
+	.bd-cats,.bd-posts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+	.bd-cats,.bd-posts{grid-template-columns:1fr}
+	.bd-cat .art{height:120px}
+}

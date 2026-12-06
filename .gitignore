@@ -1,0 +1,18 @@
+# secrets — 운영자가 직접 넣는다. 절대 커밋하지 않는다.
+.env
+.env.*
+!.env.example
+
+# 압축 원본 (내용은 assets/에 풀려 있음)
+barundesk-assets.zip
+
+# build / tooling
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.wp-env/
+dist/
+*.log
+.DS_Store
+Thumbs.db

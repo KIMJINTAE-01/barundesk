@@ -1,0 +1,121 @@
+{
+	"$schema": "https://schemas.wp.org/wp/6.7/theme.json",
+	"version": 3,
+	"settings": {
+		"color": {
+			"defaultPalette": false,
+			"defaultGradients": false,
+			"palette": [
+				{ "name": "먹색", "slug": "ink", "color": "#26272A" },
+				{ "name": "회백색 (배경)", "slug": "paper", "color": "#F3F3F0" },
+				{ "name": "카드", "slug": "surface", "color": "#FAFAF8" },
+				{ "name": "선", "slug": "line", "color": "#DADAD5" },
+				{ "name": "보조 글자", "slug": "muted", "color": "#6B6E73" },
+				{ "name": "초록 (포인트)", "slug": "green", "color": "#2F6B4F" },
+				{ "name": "흰색", "slug": "white", "color": "#FFFFFF" },
+				{ "name": "Base (부모 테마 호환)", "slug": "base", "color": "#F3F3F0" },
+				{ "name": "Contrast (부모 테마 호환)", "slug": "contrast", "color": "#26272A" }
+			]
+		},
+		"layout": {
+			"contentSize": "720px",
+			"wideSize": "1180px"
+		},
+		"typography": {
+			"fontFamilies": [
+				{
+					"name": "Pretendard",
+					"slug": "pretendard",
+					"fontFamily": "Pretendard, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif"
+				}
+			]
+		}
+	},
+	"styles": {
+		"color": {
+			"background": "var:preset|color|paper",
+			"text": "var:preset|color|ink"
+		},
+		"typography": {
+			"fontFamily": "var:preset|font-family|pretendard",
+			"fontSize": "1.0625rem",
+			"lineHeight": "1.8",
+			"letterSpacing": "-0.01em",
+			"fontWeight": "400"
+		},
+		"elements": {
+			"link": {
+				"color": { "text": "var:preset|color|green" }
+			},
+			"heading": {
+				"typography": {
+					"fontFamily": "var:preset|font-family|pretendard",
+					"fontWeight": "700",
+					"letterSpacing": "-0.02em",
+					"lineHeight": "1.35"
+				}
+			},
+			"h1": { "typography": { "fontSize": "clamp(1.8rem, 4vw, 2.4rem)" } },
+			"h2": { "typography": { "fontSize": "1.6rem" } },
+			"h3": { "typography": { "fontSize": "1.25rem" } },
+			"button": {
+				"color": {
+					"background": "var:preset|color|ink",
+					"text": "var:preset|color|white"
+				},
+				"border": { "radius": "999px" },
+				"typography": {
+					"fontFamily": "var:preset|font-family|pretendard",
+					"fontWeight": "700",
+					"fontSize": "0.95rem",
+					"letterSpacing": "-0.01em"
+				},
+				":hover": {
+					"color": {
+						"background": "#3A3B3F",
+						"text": "var:preset|color|white"
+					}
+				}
+			}
+		},
+		"blocks": {
+			"core/site-title": {
+				"typography": {
+					"fontSize": "1.4rem",
+					"fontWeight": "800",
+					"letterSpacing": "-0.02em"
+				},
+				"elements": {
+					"link": {
+						"color": { "text": "var:preset|color|ink" },
+						"typography": { "textDecoration": "none" }
+					}
+				}
+			},
+			"core/navigation": {
+				"typography": {
+					"fontSize": "0.95rem",
+					"fontWeight": "600"
+				},
+				"elements": {
+					"link": {
+						"color": { "text": "var:preset|color|ink" },
+						"typography": { "textDecoration": "none" }
+					}
+				}
+			},
+			"core/post-terms": {
+				"elements": {
+					"link": { "color": { "text": "var:preset|color|green" } }
+				}
+			},
+			"core/table": {
+				"border": { "color": "var:preset|color|line" }
+			}
+		}
+	},
+	"templateParts": [
+		{ "name": "header", "title": "헤더", "area": "header" },
+		{ "name": "footer", "title": "푸터", "area": "footer" }
+	]
+}
