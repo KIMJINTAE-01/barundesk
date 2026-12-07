@@ -36,6 +36,28 @@ add_action(
 );
 
 /**
+ * 검색엔진 소유 확인 메타 태그.
+ * 구글 서치콘솔·네이버 서치어드바이저의 "HTML 태그" 방식에서 받은 content 값만 넣는다.
+ * 비어 있으면 출력하지 않는다. (공개되는 값이라 비밀 정보가 아니다.)
+ */
+const BARUNDESK_SITE_VERIFICATION = array(
+	'google-site-verification' => '',
+	'naver-site-verification'  => '',
+);
+
+add_action(
+	'wp_head',
+	function () {
+		foreach ( BARUNDESK_SITE_VERIFICATION as $name => $content ) {
+			if ( '' !== $content ) {
+				printf( '<meta name="%s" content="%s" />' . "\n", esc_attr( $name ), esc_attr( $content ) );
+			}
+		}
+	},
+	1
+);
+
+/**
  * 테마 폴더의 SVG를 읽어 인라인으로 돌려준다 (패턴에서 사용).
  * 테마 파일에서 출력하므로 kses가 <svg>를 지우지 않는다.
  *
