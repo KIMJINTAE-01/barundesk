@@ -3,7 +3,7 @@
 # /wp/v2/settings 로 바꿀 수 있는 옵션
 SETTINGS = {
     "title": "바른데스크",
-    "description": "허리 편한 책상 환경, 직접 비교해 드립니다",
+    "description": "허리 아픈 직장인을 위한 책상 장비 비교",  # 2026-12-07 운영자 결정: 실제 사이트 문구 유지
     "timezone": "Asia/Seoul",
     "date_format": "Y년 n월 j일",
     "posts_per_page": 9,

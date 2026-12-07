@@ -113,6 +113,10 @@ class WP:
     def post(self, route: str, body: dict, **params):
         return self._send("POST", self._endpoint(route, params, self.pretty), body)
 
+    def trash(self, route: str):
+        """휴지통으로 옮긴다. 영구 삭제(force=true)는 이 클라이언트에서 하지 않는다."""
+        return self._send("DELETE", self._endpoint(route, None, self.pretty), None)
+
 
 def connect() -> WP:
     env = load_env()
