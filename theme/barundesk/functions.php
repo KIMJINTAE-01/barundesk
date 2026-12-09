@@ -41,8 +41,8 @@ add_action(
  * 비어 있으면 출력하지 않는다. (공개되는 값이라 비밀 정보가 아니다.)
  */
 const BARUNDESK_SITE_VERIFICATION = array(
-	'google-site-verification' => '',
-	'naver-site-verification'  => '',
+	'google-site-verification' => 'k8JbVweRmXJaIni5D7dF45ovlCnNmrlnsT7vEKKCeLg',
+	'naver-site-verification'  => '95c3bffb9196901c3aa407f63dcf0aa730679019',
 );
 
 add_action(
@@ -55,6 +55,76 @@ add_action(
 		}
 	},
 	1
+);
+
+/**
+ * 구글 애널리틱스(GA4) 측정 ID. 공개되는 값이라 비밀 정보가 아니다.
+ * 비우면 추적 코드를 출력하지 않는다. 로그인한 사용자(운영자)의 방문은 통계에서 뺀다.
+ */
+const BARUNDESK_GA4_ID = 'G-CRRR1N49ZQ';
+
+add_action(
+	'wp_head',
+	function () {
+		if ( '' === BARUNDESK_GA4_ID || is_user_logged_in() || is_preview() ) {
+			return;
+		}
+		$id = esc_js( BARUNDESK_GA4_ID );
+		printf( '<script async src="https://www.googletagmanager.com/gtag/js?id=%s"></script>' . "\n", esc_attr( BARUNDESK_GA4_ID ) );
+		echo "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{$id}');</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	},
+	2
+);
+
+/**
+ * 검색 결과 설명문(meta description)과 공유 미리보기(Open Graph) 태그.
+ * - 글·페이지: 요약(excerpt), 카테고리: 카테고리 설명, 그 밖: 사이트 태그라인
+ * - 상품·운영자 사진을 쓰지 않으므로 og:image는 넣지 않는다 (SVG는 공유 미리보기에서 지원되지 않음).
+ * - SEO 플러그인을 설치하면 중복되지 않도록 출력하지 않는다.
+ */
+function barundesk_meta_description() {
+	if ( is_singular() ) {
+		$text = get_the_excerpt( get_queried_object_id() );
+	} elseif ( is_category() || is_tag() || is_tax() ) {
+		$text = term_description();
+	} else {
+		$text = get_bloginfo( 'description' );
+	}
+	$text = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( (string) $text ) ) );
+	if ( mb_strlen( $text ) > 160 ) {
+		$text = mb_substr( $text, 0, 157 ) . '…';
+	}
+	return $text;
+}
+
+add_action(
+	'wp_head',
+	function () {
+		if ( defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) || is_404() || is_search() ) {
+			return;
+		}
+		$desc = barundesk_meta_description();
+		$url  = is_singular() ? wp_get_canonical_url() : '';
+		if ( ! $url ) {
+			$url = is_front_page() ? home_url( '/' ) : ( is_category() || is_tag() || is_tax() ? get_term_link( get_queried_object() ) : '' );
+		}
+		$tags = array(
+			array( 'name', 'description', $desc ),
+			array( 'property', 'og:locale', 'ko_KR' ),
+			array( 'property', 'og:site_name', get_bloginfo( 'name' ) ),
+			array( 'property', 'og:type', is_singular( 'post' ) ? 'article' : 'website' ),
+			array( 'property', 'og:title', wp_get_document_title() ),
+			array( 'property', 'og:description', $desc ),
+			array( 'property', 'og:url', is_wp_error( $url ) ? '' : $url ),
+			array( 'name', 'twitter:card', 'summary' ),
+		);
+		foreach ( $tags as $t ) {
+			if ( '' !== (string) $t[2] ) {
+				printf( '<meta %s="%s" content="%s" />' . "\n", $t[0], esc_attr( $t[1] ), esc_attr( $t[2] ) );
+			}
+		}
+	},
+	5
 );
 
 /**
