@@ -11,7 +11,8 @@
 - 상태는 언제나 draft. 공개는 운영자가 확인 후 직접 한다.
 - 같은 슬러그의 글이 이미 공개(또는 예약)되어 있으면 아무것도 하지 않는다.
 - 같은 슬러그의 임시글이 있으면 --apply 시 내용을 교체한다 (워드프레스 리비전에 이전 내용이 남는다).
-- 제휴 링크 글 규칙(제목 [광고], 대가성 문구, 진료 권고)을 올리기 전에 검사한다.
+- 제휴 링크 글 규칙(본문 첫 문단 대가성 문구, 진료 권고)을 올리기 전에 검사한다.
+  제목의 [광고]는 2026-12-09부터 쓰지 않는다 (표시는 본문 첫머리 상자).
 """
 from __future__ import annotations
 
@@ -52,8 +53,8 @@ def parse(path: Path) -> tuple[dict, str]:
 def check_rules(meta: dict, body: str) -> list[str]:
     problems = []
     if "coupang" in body.lower() or "쿠팡" in body:
-        if not meta["title"].startswith("[광고]"):
-            problems.append("제휴 링크 글인데 제목이 [광고]로 시작하지 않습니다.")
+        if not re.search(r'^\s*<!-- wp:group \{"className":"bd-disclosure"\}', body):
+            problems.append("제휴 링크 글인데 본문 맨 앞이 대가성 문구 상자(bd-disclosure)가 아닙니다.")
         first_p = re.search(r"<p[^>]*>(.*?)</p>", body, re.S)
         if not first_p or DISCLOSURE not in first_p.group(1):
             problems.append("본문 첫 문단에 대가성 문구가 없습니다.")

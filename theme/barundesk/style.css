@@ -3,7 +3,7 @@ Theme Name: 바른데스크
 Theme URI: https://barundesk.com/
 Description: 바른데스크 블로그용 Twenty Twenty-Five 자식 테마. 회백색 바탕, 먹색 글자, 초록 포인트 하나, 헤어라인 아이소메트릭 선 그림.
 Template: twentytwentyfive
-Version: 0.1.5
+Version: 0.1.7
 Requires at least: 6.7
 Requires PHP: 7.2
 License: GNU General Public License v2 or later
@@ -30,9 +30,17 @@ Text Domain: barundesk
 .bd-fig figcaption{margin-top:10px;font-size:.82rem;color:var(--wp--preset--color--muted)}
 
 /* ---------- 글 본문: 대가성 문구 상자, 출처 ---------- */
-.bd-disclosure{box-sizing:border-box;background:var(--wp--preset--color--paper);border:1px solid var(--wp--preset--color--line);border-radius:10px;padding:14px 18px;font-size:.9rem;color:#4A4C50}
+.bd-disclosure{box-sizing:border-box;background:var(--wp--preset--color--paper);border:1px solid var(--wp--preset--color--line);border-radius:10px;padding:14px 18px;font-size:1.0625rem;color:var(--wp--preset--color--ink)}
 .bd-disclosure > *{margin-block:0}
 .bd-disclosure > * + *{margin-top:4px}
+.bd-disclosure > p:first-child{font-weight:700}
+.bd-disclosure > p + p{font-size:.95rem;color:#4A4C50}
+.bd-summary{box-sizing:border-box;background:var(--wp--preset--color--surface);border:1px solid var(--wp--preset--color--line);border-left:3px solid var(--wp--preset--color--green);border-radius:10px;padding:16px 20px}
+.bd-summary > *{margin-block:0}
+.bd-summary > * + *{margin-top:8px}
+.bd-summary ul{padding-left:1.2em}
+.bd-summary li + li{margin-top:2px}
+.bd-summary > p:last-child{font-size:.9rem;color:var(--wp--preset--color--muted)}
 .bd-source{font-size:.82rem;color:var(--wp--preset--color--muted)}
 
 /* 쿠팡 파트너스 위젯(120×240) 모음: 스크롤과 상관없이 화면 오른쪽 위에 고정
