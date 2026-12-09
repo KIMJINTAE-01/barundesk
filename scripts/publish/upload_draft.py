@@ -11,7 +11,9 @@
 - 상태는 언제나 draft. 공개는 운영자가 확인 후 직접 한다.
 - 같은 슬러그의 글이 이미 공개(또는 예약)되어 있으면 아무것도 하지 않는다.
 - 같은 슬러그의 임시글이 있으면 --apply 시 내용을 교체한다 (워드프레스 리비전에 이전 내용이 남는다).
-- 제휴 링크 글 규칙(본문 첫 문단 대가성 문구, 진료 권고)을 올리기 전에 검사한다.
+- 올리기 전에 글 규칙을 검사한다 (위반이 하나라도 있으면 올리지 않는다):
+  대가성 문구 상자, 채우지 않은 {{…}}, 진료 권고, 금지 표현, 써보지 않은 제품 섹션의 체험 표현,
+  정확한 가격, 그림 출처 표시, 쿠팡 외 이미지, 쿠팡 링크 rel=sponsored, 표의 출처 링크.
   제목의 [광고]는 2026-12-09부터 쓰지 않는다 (표시는 본문 첫머리 상자).
 """
 from __future__ import annotations
@@ -29,7 +31,14 @@ from wpapi import ROOT, WPError, connect  # noqa: E402
 
 DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
 ANY_STATUS = "publish,future,draft,pending,private"
-BANNED = ["소정의 수수료", "허리 디스크가 낫", "통증이 사라"]
+BANNED = ["소정의 수수료", "허리 디스크가 낫", "통증이 사라", "통증이 없어", "완치", "낫습니다", "낫는다",
+          "교정됩니다", "치료 효과", "[광고]"]
+SPEC_HEADING = "스펙과 구매 후기로 본 특징"
+SPEC_FIRST_LINE = "제조사 사양과 공개된 구매 후기를 바탕으로 정리했습니다."
+# 써보지 않은 제품 섹션에서 쓰면 안 되는 체험 표현
+EXPERIENCE = ["써보니", "써 보니", "써봤", "써 봤", "써본", "써 본", "사용해 보니", "사용해보니", "사용해 보면",
+              "사용해보면", "사용해 봤", "사용해봤", "직접 사용", "제가 쓰", "제가 사용"]
+IMG_OK = re.compile(r"https://[a-z0-9.-]*coupang(?:cdn)?\.com/")
 
 
 def parse(path: Path) -> tuple[dict, str]:
@@ -58,11 +67,48 @@ def check_rules(meta: dict, body: str) -> list[str]:
         first_p = re.search(r"<p[^>]*>(.*?)</p>", body, re.S)
         if not first_p or DISCLOSURE not in first_p.group(1):
             problems.append("본문 첫 문단에 대가성 문구가 없습니다.")
+    left = sorted(set(re.findall(r"\{\{[^}]{0,80}\}\}", body)))
+    if left:
+        problems.append("채우지 않은 자리 표시가 있습니다: " + ", ".join(left[:5]) + (" …" if len(left) > 5 else ""))
     if "진료" not in body:
         problems.append("진료 권고 문장이 없습니다.")
+    text = re.sub(r"<svg.*?</svg>", "", body, flags=re.S)  # 그림 속 라벨은 검사에서 뺀다
     for word in BANNED:
-        if word in body:
+        if word in text or word in meta.get("title", ""):
             problems.append(f"금지 표현: '{word}'")
+    problems += check_spec_sections(text)
+    prices = sorted(set(re.findall(r"\d{1,3}(?:,\d{3})+\s*원|\d{4,}\s*원", text)))
+    if prices:
+        problems.append("정확한 가격 대신 가격대(예: 5만 원대)로 쓰세요: " + ", ".join(prices[:5]))
+    for i, fig in enumerate(re.findall(r'<figure class="bd-fig">.*?</figure>', body, re.S), 1):
+        if not re.search(r'<span class="bd-credit">이미지: (AI 제작|직접 촬영)</span>', fig):
+            problems.append(f"{i}번째 그림에 출처 표시(이미지: AI 제작)가 없습니다.")
+    for src in re.findall(r'<img[^>]*\ssrc="([^"]+)"', text):
+        if not IMG_OK.match(src):
+            problems.append(f"쿠팡 제공 이미지가 아닌 그림 파일: {src[:80]}")
+    for tag in re.findall(r'<a\s[^>]*href="https://link\.coupang\.com[^"]*"[^>]*>', text):
+        if "sponsored" not in tag:
+            problems.append("쿠팡 링크에 rel=\"sponsored\"가 없습니다: " + tag[:80])
+    if "<table" in text and not re.search(r'class="bd-source">.*?<a\s', text, re.S):
+        problems.append("표가 있는데 출처 링크(bd-source 문단)가 없습니다.")
+    return problems
+
+
+def check_spec_sections(text: str) -> list[str]:
+    """'스펙과 구매 후기로 본 특징' 섹션(다음 h2 전까지)에 체험 표현이 없는지."""
+    problems = []
+    parts = re.split(r"(<h2[^>]*>.*?</h2>)", text, flags=re.S)
+    for i in range(1, len(parts) - 1, 2):
+        heading = re.sub(r"<[^>]+>", "", parts[i])
+        if SPEC_HEADING not in heading:
+            continue
+        section = parts[i + 1]
+        first = re.search(r"<p[^>]*>(.*?)</p>", section, re.S)
+        if not first or SPEC_FIRST_LINE not in first.group(1):
+            problems.append(f"'{heading.strip()}' 첫 줄은 \"{SPEC_FIRST_LINE}\" 이어야 합니다.")
+        for word in EXPERIENCE:
+            if word in section:
+                problems.append(f"'{heading.strip()}'(써보지 않은 제품)에 체험 표현: '{word}'")
     return problems
 
 
