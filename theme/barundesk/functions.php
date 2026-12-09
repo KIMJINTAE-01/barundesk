@@ -142,3 +142,22 @@ function barundesk_svg( $name ) {
 	}
 	return (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 }
+
+/**
+ * 맨 위로 버튼. 한 화면 이상 내려가면 오른쪽 아래에 나타난다.
+ */
+add_action(
+	'wp_footer',
+	function () {
+		?>
+<button type="button" class="bd-top" aria-label="맨 위로" title="맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<script>
+(function(){var b=document.querySelector('.bd-top');if(!b)return;
+var t=0;function u(){t=0;b.classList.toggle('is-shown',window.scrollY>window.innerHeight*0.8);}
+window.addEventListener('scroll',function(){if(!t){t=requestAnimationFrame(u);}},{passive:true});u();
+b.addEventListener('click',function(){var r=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+window.scrollTo({top:0,behavior:r?'auto':'smooth'});var s=document.querySelector('.wp-site-blocks a, a');if(s){s.focus({preventScroll:true});}});})();
+</script>
+		<?php
+	}
+);

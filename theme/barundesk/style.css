@@ -3,7 +3,7 @@ Theme Name: 바른데스크
 Theme URI: https://barundesk.com/
 Description: 바른데스크 블로그용 Twenty Twenty-Five 자식 테마. 회백색 바탕, 먹색 글자, 초록 포인트 하나, 헤어라인 아이소메트릭 선 그림.
 Template: twentytwentyfive
-Version: 0.1.7
+Version: 0.1.8
 Requires at least: 6.7
 Requires PHP: 7.2
 License: GNU General Public License v2 or later
@@ -98,6 +98,16 @@ Text Domain: barundesk
 .bd-footer .bd-footer-links{font-size:.9rem}
 .bd-footer .bd-footer-copy{font-size:.8rem;color:#B4B5B8;margin-top:20px}
 .bd-footer a{color:#fff}
+
+/* ---------- 맨 위로 버튼 (스크롤하면 나타남) ---------- */
+.bd-top{position:fixed;right:16px;bottom:20px;z-index:20;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--wp--preset--color--line);border-radius:50%;background:var(--wp--preset--color--surface);color:var(--wp--preset--color--ink);box-shadow:0 2px 8px rgba(38,39,42,.12);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility .2s}
+.bd-top.is-shown{opacity:1;visibility:visible;transform:none}
+.bd-top:hover{border-color:var(--wp--preset--color--ink)}
+.bd-top:focus-visible{outline:2px solid var(--wp--preset--color--green);outline-offset:2px}
+.bd-top svg{width:18px;height:18px}
+/* 오른쪽 쿠팡 배너와 겹칠 만큼 화면이 낮으면 왼쪽 아래로 */
+@media (min-width:521px) and (max-height:719px){.bd-top{right:auto;left:16px}}
+@media (prefers-reduced-motion:reduce){.bd-top{transition:none}}
 
 /* ---------- 반응형: 860px / 520px 에서 한 단계씩 ---------- */
 @media (max-width:860px){
