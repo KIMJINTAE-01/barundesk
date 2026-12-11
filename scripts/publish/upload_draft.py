@@ -38,7 +38,8 @@ SPEC_FIRST_LINE = "제조사 사양과 공개된 구매 후기를 바탕으로 �
 # 써보지 않은 제품 섹션에서 쓰면 안 되는 체험 표현
 EXPERIENCE = ["써보니", "써 보니", "써봤", "써 봤", "써본", "써 본", "사용해 보니", "사용해보니", "사용해 보면",
               "사용해보면", "사용해 봤", "사용해봤", "직접 사용", "제가 쓰", "제가 사용"]
-IMG_OK = re.compile(r"https://[a-z0-9.-]*coupang(?:cdn)?\.com/")
+# 쿠팡 제공 이미지, 그리고 운영자 사진(upload_photo.py로 올린 우리 사이트 미디어)만
+IMG_OK = re.compile(r"https://(?:[a-z0-9.-]*coupang(?:cdn)?\.com/|barundesk\.com/wp-content/uploads/)")
 
 
 def parse(path: Path) -> tuple[dict, str]:
@@ -80,9 +81,12 @@ def check_rules(meta: dict, body: str) -> list[str]:
     prices = sorted(set(re.findall(r"\d{1,3}(?:,\d{3})+\s*원|\d{4,}\s*원", text)))
     if prices:
         problems.append("정확한 가격 대신 가격대(예: 5만 원대)로 쓰세요: " + ", ".join(prices[:5]))
-    for i, fig in enumerate(re.findall(r'<figure class="bd-fig">.*?</figure>', body, re.S), 1):
+    figs = [f for f in re.findall(r"<figure[^>]*>.*?</figure>", body, re.S) if "<svg" in f or "<img" in f]
+    for i, fig in enumerate(figs, 1):
         if not re.search(r'<span class="bd-credit">이미지: (AI 제작|직접 촬영)</span>', fig):
-            problems.append(f"{i}번째 그림에 출처 표시(이미지: AI 제작)가 없습니다.")
+            problems.append(f"{i}번째 그림·사진에 출처 표시(이미지: AI 제작 / 직접 촬영)가 없습니다.")
+        elif "<img" in fig and "barundesk.com/wp-content/uploads/" in fig and "이미지: 직접 촬영" not in fig:
+            problems.append(f"{i}번째 사진은 운영자 사진이므로 '이미지: 직접 촬영'으로 표시합니다.")
     for src in re.findall(r'<img[^>]*\ssrc="([^"]+)"', text):
         if not IMG_OK.match(src):
             problems.append(f"쿠팡 제공 이미지가 아닌 그림 파일: {src[:80]}")

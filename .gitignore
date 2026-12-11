@@ -16,3 +16,6 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+
+# 운영자 원본 사진 (위치 정보 포함). 정리한 사진만 content/photos/ 로
+images/
