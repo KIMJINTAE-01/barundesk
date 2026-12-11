@@ -85,6 +85,9 @@ def check_rules(meta: dict, body: str) -> list[str]:
     for i, fig in enumerate(figs, 1):
         if not re.search(r'<span class="bd-credit">이미지: (AI 제작|직접 촬영)</span>', fig):
             problems.append(f"{i}번째 그림·사진에 출처 표시(이미지: AI 제작 / 직접 촬영)가 없습니다.")
+        elif "bd-ai" in fig:          # 운영자가 생성형 AI로 만든 그림 (2026-12-12 허용)
+            if "이미지: AI 제작" not in fig:
+                problems.append(f"{i}번째 그림은 AI로 만든 그림이므로 '이미지: AI 제작'으로 표시합니다.")
         elif "<img" in fig and "barundesk.com/wp-content/uploads/" in fig and "이미지: 직접 촬영" not in fig:
             problems.append(f"{i}번째 사진은 운영자 사진이므로 '이미지: 직접 촬영'으로 표시합니다.")
     for src in re.findall(r'<img[^>]*\ssrc="([^"]+)"', text):

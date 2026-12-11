@@ -253,6 +253,167 @@ def dual_layout():
     return c.svg("위에서 본 듀얼 모니터 배치: 한 화면을 주로 쓰면 그 화면을 정면에, 두 화면을 비슷하게 쓰면 이음매를 정면에 두고 좌우 35도 안쪽에 둔다")
 
 
+# ---------------------------------------------------------------- 키보드: 위에서 본 손목 (일자 vs 분리형)
+
+def _rot(p, deg, o=(0, 0)):
+    r = math.radians(deg)
+    x, y = p[0] - o[0], p[1] - o[1]
+    return (o[0] + x * math.cos(r) - y * math.sin(r), o[1] + x * math.sin(r) + y * math.cos(r))
+
+
+def kbd_top():
+    """위에서 내려다본 키보드와 두 손 (선 그림, 손을 크게). 단위 cm, y는 앞쪽(화면 위).
+    손은 단순 실루엣 왼손 하나를 <symbol>로 두고 오른손은 반전해 <use>로 쓴다 (네 손 모양이 같다).
+    왼쪽: 일자 키보드 — 팔은 안쪽으로 비스듬히, 손은 바깥으로 꺾임.
+    오른쪽: 분리형 — 키보드 반쪽이 팔 방향으로 기울어 팔과 손이 일직선."""
+    K = 11.0
+    c = Canvas(760, 440)
+    base = 418
+    T = 1.2 / K                                   # 윤곽선 두께 (cm)
+    NS = 'vector-effect="non-scaling-stroke"'
+
+    def gopen(cx, at, rot, mirror=False):
+        x, y = cx + at[0] * K, base - at[1] * K
+        m = " scale(-1,1)" if mirror else ""
+        return f'<g transform="translate({x:.1f},{y:.1f}) scale({K},{-K}) rotate({rot:.2f}){m}">'
+
+    def keys(x0, x1, y0, rows=5, pitch=1.95, space=None):
+        out = [f'<rect x="{x0 - 0.8:.2f}" y="{y0 - 0.8:.2f}" width="{x1 - x0 + 1.6 - 0.35:.2f}" height="{rows * pitch + 1.2:.2f}" rx="0.9" fill="#fff" {NS}/>']
+        for r in range(rows):
+            y = y0 + r * pitch
+            x = x0 + (0.5 * pitch if r in (1, 3) else 0)
+            while x + 1.6 <= x1 + 1e-6:
+                if r == 0 and space and space[0] - 1.6 < x < space[1]:
+                    x += pitch
+                    continue
+                out.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="1.6" height="1.55" rx="0.3" fill="#fff" {NS}/>')
+                x += pitch
+            if r == 0 and space:
+                out.append(f'<rect x="{space[0]:.2f}" y="{y:.2f}" width="{space[1] - space[0]:.2f}" height="1.55" rx="0.3" fill="#fff" {NS}/>')
+        return "".join(out)
+
+    # 손: 왼손 하나를 <symbol>로 정의하고(손등이 보임, 손목 원점, 손가락은 화면 위쪽 -y, 엄지는 +x = 안쪽),
+    # 오른손은 scale(-1,1)로 반전해 <use>로 재사용한다. 단위는 화면 px.
+    # 실루엣: 같은 도형을 먹색 테두리(2.4px)로 먼저 깔고 흰 면을 덮어 바깥 윤곽만 남긴다.
+    HAND_SHAPES = [
+        '<rect x="-32" y="-30" width="64" height="38" rx="6"/>',                          # 손목
+        '<rect x="-42" y="-88" width="84" height="80" rx="20"/>',                         # 손바닥
+        '<rect x="21.8" y="-150" width="19.4" height="84" rx="9.7"/>',                    # 검지
+        '<rect x="0.6" y="-164" width="19.6" height="98" rx="9.8"/>',                     # 중지 (가장 김)
+        '<rect x="-19.6" y="-156" width="18.6" height="90" rx="9.3"/>',                   # 약지
+        '<rect x="-39.4" y="-130" width="18.2" height="64" rx="9.1"/>',                   # 새끼 (가장 짧음)
+        '<rect x="-11" y="-68" width="22" height="70" rx="11" transform="translate(28,-26) rotate(38)"/>',  # 엄지: 손바닥 옆에 붙어 안쪽(스페이스바)으로
+    ]
+    shapes = "".join(HAND_SHAPES)
+    c.add('<defs><symbol id="bd-kbd-hand" overflow="visible">'
+          f'<g fill="{INK}" stroke="{INK}" stroke-width="2.4">{shapes}</g>'
+          f'<g fill="#fff" stroke="none">{shapes}</g>'
+          '</symbol></defs>')
+
+    def arm(at, rot):
+        body = '<rect x="-30" y="0" width="60" height="360"/>'
+        return (f'<g transform="translate({at[0]:.1f},{at[1]:.1f}) rotate({rot:.1f})">'
+                f'<g fill="{INK}" stroke="{INK}" stroke-width="2.4">{body}</g><g fill="#fff" stroke="none">{body}</g></g>')
+
+    def hand(at, rot, side):
+        m = " scale(-1,1)" if side > 0 else ""          # 오른손 = 왼손 반전
+        return f'<use href="#bd-kbd-hand" transform="translate({at[0]:.1f},{at[1]:.1f}) rotate({rot:.1f}){m}"/>'
+
+    def hands(cx, split, tilt=13):
+        """화면 각도(+ = 시계 방향). 왼손(side -1) 기준 값에 -side를 곱해 오른손에 쓴다."""
+        items = []
+        for side in (-1, 1):
+            wx = side * 6.8
+            at = (cx + wx * K, base - 12.5 * K)
+            if split:
+                rot_arm = rot_hand = -side * tilt                      # 팔·손 모두 키보드 기울기와 같은 각
+                # 중지 끝이 키보드 반쪽 가운데에 오도록 손목 위치를 거꾸로 계산
+                kc = (cx + side * 9.4 * K, base - 25.5 * K)
+                r = math.radians(rot_hand)
+                at = (kc[0] - math.sin(r) * 14.5 * K, kc[1] + math.cos(r) * 14.5 * K)
+            else:
+                ex = side * 15.5                                        # 팔꿈치는 바깥 아래
+                rot_arm = math.degrees(math.atan2(wx - ex, 24.5))       # 팔은 안쪽으로 비스듬히
+                rot_hand = side * 9                                     # 손은 바깥으로 꺾임
+            items.append((at, rot_arm, rot_hand, side))
+        for at, rot_arm, _, _ in items:
+            c.add(arm(at, rot_arm))
+        for at, _, rot_hand, side in items:
+            c.add(hand(at, rot_hand, side))
+        for at, rot_arm, _, _ in items:                                  # 초록 점선 = 팔이 향하는 방향
+            r = math.radians(rot_arm)
+            b = (at[0] + math.sin(r) * 13 * K, at[1] - math.cos(r) * 13 * K)
+            c.line(at, b, GREEN, 1.3, dash="5 4")
+            c.circle(at, 3.2, fill=GREEN, stroke="none")
+
+
+    L, R = 195, 560
+    c.add(gopen(L, (0, 0), 0) + keys(-15.5, 15.5, 19.5, space=(-6, 6)) + "</g>")
+    hands(L, False)
+    for side in (-1, 1):
+        sp = (-5.6, 1.5) if side < 0 else (-1.5, 5.6)
+        c.add(gopen(R, (side * 9.4, 25.5), side * 13) + keys(-6.6, 6.6, -5.5, space=sp) + "</g>")
+    hands(R, True)
+
+    c.text(L, 26, "일자 키보드", size=16, anchor="middle", fill=INK, weight=700)
+    c.text(L, 48, "팔은 안쪽으로, 손은 바깥으로 → 손목이 꺾임", size=13.5, anchor="middle")
+    c.text(R, 26, "분리형 키보드", size=16, anchor="middle", fill=INK, weight=700)
+    c.text(R, 48, "키보드가 팔 방향으로 기울어 팔과 손이 일직선", size=13.5, anchor="middle")
+    return c.svg("위에서 내려다본 키보드와 두 손: 일자 키보드는 팔과 손 방향이 어긋나 손목이 바깥으로 꺾이고, 분리형 키보드는 팔과 손이 일직선이 된다")
+
+
+# ---------------------------------------------------------------- 키보드: 옆에서 본 손목 (받침다리 vs 손목 받침)
+
+def kbd_side():
+    K = 9
+    c = Canvas(760, 250)
+    base = 215
+
+    def panel(x0, palm):
+        def P(x, y):
+            return (x0 + x * K, base - y * K)
+
+        def tube(pts, w):
+            c.limb([P(*q) for q in pts], w=w * K)
+
+        c.line(P(-18, 0), P(21, 0))                    # 책상
+        if palm:
+            # 손목 받침 + 낮은 키보드 (기본 0°)
+            c.add(f'<rect x="{P(-2, 2.6)[0]:.1f}" y="{P(-2, 2.6)[1]:.1f}" width="{9 * K:.1f}" height="{2.6 * K:.1f}" rx="{1.3 * K:.1f}" fill="#fff"/>')
+            c.poly([P(7, 0), P(20, 0), P(20, 2.6), P(7, 2.4)])
+            for x in range(8, 20, 2):
+                c.poly([P(x, 2.45), P(x + 1.6, 2.5), P(x + 1.6, 3.2), P(x, 3.15)])
+            wrist, hand = (1.5, 5.1), (13, 5.6)
+            tube([(-17, 6.2), wrist], 5)
+            tube([wrist, hand], 4)
+        else:
+            # 뒤쪽 다리를 세운 일자 키보드 (+ 기울기)
+            c.poly([P(4, 0), P(19.5, 0), P(19.5, 4.2), P(4, 1.8)])
+            c.line(P(18.5, 0), P(18.5, 1.6))           # 다리
+            for i, x in enumerate(range(5, 19, 2)):
+                y = 1.8 + (x - 4) * (2.4 / 15.5)
+                c.poly([P(x, y), P(x + 1.6, y + 0.25), P(x + 1.6, y + 0.95), P(x, y + 0.7)])
+            wrist, hand = (2.5, 4.4), (12, 7.4)
+            tube([(-17, 5.4), wrist], 5)
+            tube([wrist, hand], 4)
+        c.circle(P(*wrist), 3, fill=GREEN, stroke="none")
+        return P
+
+    P1 = panel(182, False)
+    P2 = panel(562, True)
+    c.text(205, 34, "뒤쪽 다리를 세운 일자 키보드", size=15, anchor="middle", fill=INK, weight=700)
+    c.text(205, 56, "손끝이 올라가며 손목이 위로 꺾이기 쉬움", size=13.5, anchor="middle")
+    c.text(585, 34, "손목 받침이 붙은 키보드 (K860 기본 0°)", size=15, anchor="middle", fill=INK, weight=700)
+    c.text(585, 56, "손목을 받침에 얹어 팔과 손이 곧게", size=13.5, anchor="middle")
+    w = P1(2.5, 4.4)
+    c.line(w, (w[0] - 30, w[1] + 38), GREEN, 1)
+    c.line((w[0] - 30, w[1] + 38), (w[0] - 130, w[1] + 38), GREEN, 1)
+    c.text(w[0] - 128, w[1] + 32, "위로 꺾인 손목", size=13)
+    return c.svg("옆에서 본 키보드와 손목: 뒤쪽 다리를 세운 일자 키보드는 손목이 위로 꺾이기 쉽고, 손목 받침이 붙은 키보드는 팔과 손이 곧게 이어진다")
+
+
 if __name__ == "__main__":
+    open("kbd-top.svg", "w", encoding="utf-8").write(kbd_top())
+    open("kbd-side.svg", "w", encoding="utf-8").write(kbd_side())
     open("guide-eye-level.svg", "w", encoding="utf-8").write(eye_level())
     open("guide-dual-layout.svg", "w", encoding="utf-8").write(dual_layout())
