@@ -128,6 +128,64 @@ add_action(
 );
 
 /**
+ * http 주소로 들어온 방문을 https 같은 주소로 영구 이동(301)한다.
+ *
+ * 카페24 뉴매니지드 워드프레스는 앞단 프록시(openresty)가 TLS를 처리하고,
+ * 워드프레스는 http·https 요청 모두 is_ssl()을 참으로 볼 수 있다.
+ * 그래서 is_ssl()이 아니라 프록시가 붙여 주는 X-Forwarded-Proto가 'http'일 때만 옮긴다.
+ * 이 헤더가 없으면 아무것도 하지 않는다 (무한 이동 방지).
+ */
+function barundesk_request_is_plain_http() {
+	if ( empty( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) ) {
+		return false;
+	}
+	$proto = strtolower( trim( explode( ',', (string) $_SERVER['HTTP_X_FORWARDED_PROTO'] )[0] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	return 'http' === $proto;
+}
+
+add_action(
+	'template_redirect',
+	function () {
+		// 진단용: ?bd-scheme=1 로 열면 판단에 쓰는 값만 헤더로 보여 준다 (IP 등은 넣지 않음).
+		if ( isset( $_GET['bd-scheme'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			header(
+				sprintf(
+					'X-BD-Scheme: xfp=%s; https=%s; port=%s',
+					isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) ? preg_replace( '/[^a-z,]/i', '', (string) $_SERVER['HTTP_X_FORWARDED_PROTO'] ) : '-', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+					isset( $_SERVER['HTTPS'] ) ? preg_replace( '/[^a-z0-9]/i', '', (string) $_SERVER['HTTPS'] ) : '-', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+					isset( $_SERVER['SERVER_PORT'] ) ? (int) $_SERVER['SERVER_PORT'] : 0
+				)
+			);
+		}
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : 'GET'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		if ( ! in_array( $method, array( 'GET', 'HEAD' ), true ) || ! barundesk_request_is_plain_http() ) {
+			return;
+		}
+		$host = wp_parse_url( home_url(), PHP_URL_HOST );
+		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '/'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		if ( '' === $uri || '/' !== $uri[0] ) {
+			$uri = '/';
+		}
+		wp_safe_redirect( 'https://' . $host . $uri, 301, 'barundesk' );
+		exit;
+	},
+	1
+);
+
+/**
+ * 첫 화면 기준 주소(canonical). 워드프레스는 글·페이지에만 넣으므로 첫 화면에 따로 넣는다.
+ */
+add_action(
+	'wp_head',
+	function () {
+		if ( is_front_page() && ! is_singular() && ! is_paged() ) {
+			printf( '<link rel="canonical" href="%s" />' . "\n", esc_url( home_url( '/' ) ) );
+		}
+	},
+	6
+);
+
+/**
  * 테마 폴더의 SVG를 읽어 인라인으로 돌려준다 (패턴에서 사용).
  * 테마 파일에서 출력하므로 kses가 <svg>를 지우지 않는다.
  *
