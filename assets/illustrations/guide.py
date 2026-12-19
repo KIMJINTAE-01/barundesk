@@ -261,6 +261,17 @@ def _rot(p, deg, o=(0, 0)):
     return (o[0] + x * math.cos(r) - y * math.sin(r), o[1] + x * math.sin(r) + y * math.cos(r))
 
 
+HAND_SHAPES = [
+    '<rect x="-32" y="-30" width="64" height="38" rx="6"/>',                          # 손목
+    '<rect x="-42" y="-88" width="84" height="80" rx="20"/>',                         # 손바닥
+    '<rect x="21.8" y="-150" width="19.4" height="84" rx="9.7"/>',                    # 검지
+    '<rect x="0.6" y="-164" width="19.6" height="98" rx="9.8"/>',                     # 중지 (가장 김)
+    '<rect x="-19.6" y="-156" width="18.6" height="90" rx="9.3"/>',                   # 약지
+    '<rect x="-39.4" y="-130" width="18.2" height="64" rx="9.1"/>',                   # 새끼 (가장 짧음)
+    '<rect x="-11" y="-68" width="22" height="70" rx="11" transform="translate(28,-26) rotate(38)"/>',  # 엄지: 손바닥 옆에 붙어 안쪽(스페이스바)으로
+]
+
+
 def kbd_top():
     """위에서 내려다본 키보드와 두 손 (선 그림, 손을 크게). 단위 cm, y는 앞쪽(화면 위).
     손은 단순 실루엣 왼손 하나를 <symbol>로 두고 오른손은 반전해 <use>로 쓴다 (네 손 모양이 같다).
@@ -295,15 +306,6 @@ def kbd_top():
     # 손: 왼손 하나를 <symbol>로 정의하고(손등이 보임, 손목 원점, 손가락은 화면 위쪽 -y, 엄지는 +x = 안쪽),
     # 오른손은 scale(-1,1)로 반전해 <use>로 재사용한다. 단위는 화면 px.
     # 실루엣: 같은 도형을 먹색 테두리(2.4px)로 먼저 깔고 흰 면을 덮어 바깥 윤곽만 남긴다.
-    HAND_SHAPES = [
-        '<rect x="-32" y="-30" width="64" height="38" rx="6"/>',                          # 손목
-        '<rect x="-42" y="-88" width="84" height="80" rx="20"/>',                         # 손바닥
-        '<rect x="21.8" y="-150" width="19.4" height="84" rx="9.7"/>',                    # 검지
-        '<rect x="0.6" y="-164" width="19.6" height="98" rx="9.8"/>',                     # 중지 (가장 김)
-        '<rect x="-19.6" y="-156" width="18.6" height="90" rx="9.3"/>',                   # 약지
-        '<rect x="-39.4" y="-130" width="18.2" height="64" rx="9.1"/>',                   # 새끼 (가장 짧음)
-        '<rect x="-11" y="-68" width="22" height="70" rx="11" transform="translate(28,-26) rotate(38)"/>',  # 엄지: 손바닥 옆에 붙어 안쪽(스페이스바)으로
-    ]
     shapes = "".join(HAND_SHAPES)
     c.add('<defs><symbol id="bd-kbd-hand" overflow="visible">'
           f'<g fill="{INK}" stroke="{INK}" stroke-width="2.4">{shapes}</g>'
@@ -412,8 +414,87 @@ def kbd_side():
     return c.svg("옆에서 본 키보드와 손목: 뒤쪽 다리를 세운 일자 키보드는 손목이 위로 꺾이기 쉽고, 손목 받침이 붙은 키보드는 팔과 손이 곧게 이어진다")
 
 
+# ---------------------------------------------------------------- 마우스: 잡는 모양 (뒤에서 본 단면)
+def mouse_grip():
+    """사용자 뒤에서 오른손을 내려다본 단면. 손(손바닥·손가락)은 두꺼운 막대, 엄지는 작은 원.
+    왼쪽: 일반 마우스 — 손바닥이 바닥을 향함. 오른쪽: 버티컬 마우스 — 손을 옆으로 세워 악수하듯."""
+    c = Canvas(760, 330)
+    desk = 270
+
+    def bar(center, length, thick, deg):
+        x, y = center
+        return (f'<rect x="{-length / 2:.1f}" y="{-thick / 2:.1f}" width="{length:.1f}" height="{thick:.1f}" rx="{thick / 2:.1f}" '
+                f'transform="translate({x:.1f},{y:.1f}) rotate({deg:.1f})"/>')
+
+    # 왼쪽: 일반 마우스
+    L = 190
+    c.line((L - 150, desk), (L + 150, desk))
+    c.add(f'<path d="M{L - 58},{desk} C{L - 58},{desk - 60} {L + 58},{desk - 60} {L + 58},{desk} Z"/>')
+    c.add(bar((L + 4, desk - 60), 150, 30, -4))                         # 손바닥이 아래로, 거의 수평
+    c.circle((L - 70, desk - 30), 15)                                    # 엄지: 마우스 왼쪽 옆
+    c.line((L - 100, desk - 60 + 7), (L + 110, desk - 60 - 7.7), GREEN, 1.3, dash="5 4")
+    # 오른쪽: 버티컬 마우스 (단추 면이 오른쪽 위로 기운 높은 몸체)
+    R = 570
+    c.line((R - 150, desk), (R + 150, desk))
+    c.add(f'<path d="M{R - 40},{desk} L{R + 52},{desk} L{R + 52},{desk - 18} L{R - 2},{desk - 112} '
+          f'C{R - 22},{desk - 112} {R - 40},{desk - 60} {R - 40},{desk} Z"/>')
+    ang = math.degrees(math.atan2(94, 54))                               # 단추 면 기울기 (수평 기준)
+    mx, my = R + 25, desk - 65                                           # 단추 면 가운데
+    L2 = math.hypot(94, 54)
+    nx, ny = 94 / L2, -54 / L2                                           # 바깥쪽(오른쪽 위) 법선
+    cx, cy = mx + nx * 17, my + ny * 17
+    c.add(bar((cx, cy), 150, 30, ang))                                   # 손바닥·손가락이 단추 면을 따라 섬
+    c.circle((R - 52, desk - 52), 15)                                    # 엄지: 마우스 왼쪽 옆
+    ux, uy = -54 / L2, -94 / L2                                          # 단추 면 방향 (왼쪽 위)
+    d = 105
+    c.line((cx - ux * d, cy - uy * d), (cx + ux * d, cy + uy * d), GREEN, 1.3, dash="5 4")
+
+    c.text(L, 30, "일반 마우스", size=16, anchor="middle", fill=INK, weight=700)
+    c.text(L, 52, "손바닥이 바닥을 향하게 아래팔을 비틀어 잡음", size=13.5, anchor="middle")
+    c.text(R, 30, "버티컬 마우스", size=16, anchor="middle", fill=INK, weight=700)
+    c.text(R, 52, "손을 옆으로 세워 악수하듯 잡음", size=13.5, anchor="middle")
+    c.text(380, 318, "뒤에서 내려다본 오른손 단면 · 초록 점선 = 손바닥 면", size=12.5, anchor="middle", weight=500)
+    return c.svg("일반 마우스는 손바닥이 바닥을 향하고, 버티컬 마우스는 손을 옆으로 세워 악수하듯 잡는 모습을 뒤에서 본 그림")
+
+
+# ---------------------------------------------------------------- 마우스: 손 길이 재는 법
+def hand_size():
+    """손등 실루엣(kbd_top과 같은 손 모양) + 손목 주름~가운뎃손가락 끝 치수선, 오른쪽에 고르는 순서."""
+    c = Canvas(760, 330)
+    S = 1.6
+    shapes = "".join(HAND_SHAPES)
+    hx, hy = 290, 300                                   # 손목 원점
+    c.add(f'<g transform="translate({hx},{hy}) scale({S})"><g fill="{INK}" stroke="{INK}" stroke-width="{2.4 / S:.2f}">{shapes}</g>'
+          f'<g fill="#fff" stroke="none">{shapes}</g></g>')
+    crease = hy - 8 * S                                 # 손목 주름 (손바닥 아래 끝)
+    tip = hy - 164 * S                                  # 가운뎃손가락 끝
+    mid_x = hx + 10.4 * S
+    c.line((hx - 106, crease), (hx + 80, crease), GREEN, 1.3, dash="5 4")
+    x = hx - 100
+    c.line((mid_x, tip), (x - 6, tip), GREEN, 1)
+    c.line((x, tip), (x, crease), GREEN, 1.4)
+    for yy, dy in ((tip, 1), (crease, -1)):
+        c.poly([(x, yy), (x - 4, yy + 8 * dy), (x + 4, yy + 8 * dy)], fill=GREEN, stroke="none")
+    c.text(x - 12, (tip + crease) / 2 - 14, "손 길이", size=15, anchor="end", weight=700)
+    c.text(x - 12, (tip + crease) / 2 + 6, "손목 주름부터", size=12.5, anchor="end", weight=500)
+    c.text(x - 12, (tip + crease) / 2 + 24, "가운뎃손가락 끝까지", size=12.5, anchor="end", weight=500)
+
+    tx = 480
+    c.text(tx, 70, "마우스 고르는 순서", size=16, fill=INK, weight=700)
+    steps = ["손을 펴고 손 길이를 잰다", "상세페이지의 마우스 길이·높이를 본다", "손바닥 전체가 얹히는지 떠올려 본다", "가능하면 매장에서 직접 쥐어 본다"]
+    for i, t in enumerate(steps):
+        y = 110 + i * 42
+        c.circle((tx + 11, y - 5), 11, fill=GREEN, stroke="none")
+        c.add(f'<text x="{tx + 11}" y="{y}" font-size="13" font-weight="700" fill="#fff" stroke="none" text-anchor="middle">{i + 1}</text>')
+        c.text(tx + 30, y, t, size=14, fill=INK, weight=500)
+    return c.svg("손 길이는 손목 주름에서 가운뎃손가락 끝까지 재고, 마우스 길이·높이와 비교해 고른다는 그림")
+
+
+
 if __name__ == "__main__":
     open("kbd-top.svg", "w", encoding="utf-8").write(kbd_top())
     open("kbd-side.svg", "w", encoding="utf-8").write(kbd_side())
     open("guide-eye-level.svg", "w", encoding="utf-8").write(eye_level())
     open("guide-dual-layout.svg", "w", encoding="utf-8").write(dual_layout())
+    open("mouse-grip.svg", "w", encoding="utf-8").write(mouse_grip())
+    open("mouse-hand-size.svg", "w", encoding="utf-8").write(hand_size())
