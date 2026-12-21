@@ -490,6 +490,104 @@ def hand_size():
     return c.svg("손 길이는 손목 주름에서 가운뎃손가락 끝까지 재고, 마우스 길이·높이와 비교해 고른다는 그림")
 
 
+# ---------------------------------------------------------------- 독서대: 읽으면서 필기할 때 (옆모습)
+def _sit(c, P, K, hand):
+    """앉은 사람 픽토그램 (eye_level과 같은 cm 비율). hand = 손이 놓이는 곳. 눈 위치를 돌려준다."""
+    sil = [([(16, 54), (51, 54), (54.5, 7.1)], 13), ([(14, 56), (15, 100)], 18)]
+    hx, hy = P(16, 124)
+    for white in (False, True):
+        for pts, w in sil:
+            d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in (P(*q) for q in pts))
+            c.add(f'<path d="{d}" fill="none" stroke="{"#fff" if white else INK}" stroke-width="{w * K - (2.2 if white else 0):.1f}"/>')
+        r = 13 * K + (-0.55 if white else 0.55)
+        c.add(f'<circle cx="{hx:.1f}" cy="{hy:.1f}" r="{r:.1f}" fill="{"#fff" if white else INK}" stroke="none"/>')
+    eye = P(22, 123.5)
+    c.circle(eye, 2.2, fill=INK, stroke="none")
+    c.limb([P(18, 97), P(26, 73), P(*hand)], w=10 * K)
+    return eye
+
+
+def stand_write():
+    K = 2.7
+    c = Canvas(760, 452)
+    floor, D = 432, 64
+
+    def slab(P, a, deg, length, th):
+        """a(아래 앞 모서리)에서 deg도로 세운 판. 윗면 위의 점을 돌려주는 함수를 돌려준다."""
+        r = math.radians(deg)
+        u, n = (math.cos(r), math.sin(r)), (-math.sin(r), math.cos(r))
+        at = lambda s, h=0: (a[0] + u[0] * s + n[0] * h, a[1] + u[1] * s + n[1] * h)
+        c.poly([P(*at(0)), P(*at(length)), P(*at(length, th)), P(*at(0, th))])
+        return at
+
+    def panel(x0, two):
+        P = lambda x, y: (x0 + x * K, floor - y * K)
+        c.line(P(-10, 0), P(116, 0))
+        X, Y = P(38, D); c.rect(X, Y, 76 * K, 3 * K, rx=2)
+        for x in (40, 109):
+            X, Y = P(x, D - 3); c.rect(X, Y, 3 * K, (D - 3) * K)
+        X, Y = P(-4, 47); c.rect(X, Y, 44 * K, 4 * K, rx=3)          # 좌판
+        X, Y = P(1.5, 98); c.rect(X, Y, 4 * K, 44 * K, rx=4)         # 등받이
+        X, Y = P(16, 43); c.rect(X, Y, 3 * K, 43 * K)
+        c.line(P(2, 0.4), P(33, 0.4))
+        if two:
+            at = slab(P, (44, D + 1), 14, 34.5, 1.5)                  # 필기대
+            c.line(P(*at(33)), P(at(33)[0], D))
+            note = [at(5, 1.5), at(26, 1.5), at(26, 2.5), at(5, 2.5)]
+            c.line(P(88, D), P(84, D + 32)); c.line(P(91, D), P(87, D + 32))
+            up = slab(P, (80, D + 20), 66, 29.5, 1.5)
+        else:
+            note = [(44, D), (65, D), (65, D + 1), (44, D + 1)]
+            X, Y = P(76, D + 1.4); c.rect(X, Y, 23.3 * K, 1.4 * K, rx=1)
+            c.line(P(80, D + 1.4), P(83, D + 22)); c.line(P(97, D + 1.4), P(86, D + 27))
+            up = slab(P, (79, D + 19.5), 66, 23.3, 1.5)
+        c.poly([P(*q) for q in note])
+        c.poly([P(*up(1, 1.5)), P(*up(22, 1.5)), P(*up(22, 4)), P(*up(1, 4))])   # 책
+        c.line(P(*up(0, 0)), P(*up(0, 5.5)))                          # 책 받침턱
+        n = ((note[2][0] + note[3][0]) / 2, (note[2][1] + note[3][1]) / 2)
+        eye = _sit(c, P, K, (n[0] - 3, n[1] + 5))
+        b = P(*up(12, 4))
+        c.line(eye, b, GREEN, 1.2, dash="5 4")
+        m = P(n[0] + 6, n[1])
+        c.line(eye, m, GREEN, 1.2, dash="5 4")
+        for q in (b, m):
+            c.circle(q, 2.8, fill=GREEN, stroke="none")
+        return P
+
+    P1, P2 = panel(40, False), panel(424, True)
+    for P, t, s in ((P1, "독서대 + 책상에서 필기", "책은 세웠지만 필기는 책상 바닥"),
+                    (P2, "2단 독서대의 필기대에서 필기", "필기하는 면도 함께 올라오고 기울어짐")):
+        x = P(53, 0)[0]
+        c.text(x, 26, t, size=16, anchor="middle", fill=INK, weight=700)
+        c.text(x, 48, s, size=13.5, anchor="middle")
+    return c.svg("옆에서 본 필기 자세: 휴대용 독서대는 책만 세워지고 필기는 책상 바닥에서 하지만, 2단 독서대는 필기하는 면도 함께 올라오고 기울어진다")
+
+
+# ---------------------------------------------------------------- 독서대: 책상에서 차지하는 자리 (위에서, 실제 비율)
+def stand_space():
+    K = 2.75
+    c = Canvas(760, 262)
+
+    def panel(x0, name, w, d, note):
+        R = lambda x, y, ww, dd, rx=2, fill="#fff": c.rect(x0 + x * K, 62 + y * K, ww * K, dd * K, rx=rx, fill=fill)
+        c.text(x0 + 60 * K, 24, name, size=16, anchor="middle", fill=INK, weight=700)
+        c.text(x0 + 60 * K, 46, note, size=13.5, anchor="middle")
+        R(0, 0, 120, 60, rx=4)
+        R(3, 8, 54, 4); R(21, 12, 18, 9)                 # 24인치 모니터(가로 54cm)와 받침
+        R(8, 38, 44, 13, rx=3)                           # 키보드
+        x, y = 59 + (60 - w) / 2, 10
+        R(x, y, w, d, rx=3, fill=TINT)
+        yy = 62 + (y + d) * K + 16
+        c.dim((x0 + x * K, yy), (x0 + (x + w) * K, yy))
+        c.text(x0 + (x + w / 2) * K, yy + 23, f"가로 {'약 30' if w < 40 else '60'}cm", size=14, anchor="middle")
+        c.text(x0 + (x + w / 2) * K, 62 + (y + d / 2) * K + 5, "독서대", size=14, anchor="middle", fill=INK)
+        c.text(x0 + 30 * K, 62 + 32 * K, "모니터", size=12.5, anchor="middle", fill=INK, weight=500)
+        c.text(x0 + 30 * K, 62 + 46 * K, "키보드", size=12.5, anchor="middle", fill=INK, weight=500)
+
+    panel(30, "루시아 높이조절 독서대", 29.7, 23.3, "모니터 옆 A4 한 장 자리")
+    panel(400, "이룸 PL260", 60, 34.5, "가로 120cm 책상의 절반")
+    return c.svg("위에서 본 가로 120cm 책상: 루시아 독서대는 모니터 옆에 약 30cm, 이룸 PL260은 책상 절반인 60cm를 차지한다")
+
 
 if __name__ == "__main__":
     open("kbd-top.svg", "w", encoding="utf-8").write(kbd_top())
@@ -498,3 +596,5 @@ if __name__ == "__main__":
     open("guide-dual-layout.svg", "w", encoding="utf-8").write(dual_layout())
     open("mouse-grip.svg", "w", encoding="utf-8").write(mouse_grip())
     open("mouse-hand-size.svg", "w", encoding="utf-8").write(hand_size())
+    open("stand-write.svg", "w", encoding="utf-8").write(stand_write())
+    open("stand-space.svg", "w", encoding="utf-8").write(stand_space())
