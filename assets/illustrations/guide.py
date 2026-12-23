@@ -589,6 +589,70 @@ def stand_space():
     return c.svg("위에서 본 가로 120cm 책상: 루시아 독서대는 모니터 옆에 약 30cm, 이룸 PL260은 책상 절반인 60cm를 차지한다")
 
 
+# ---------------------------------------------------------------- 의자 vs 스탠딩 데스크: 바꾸는 순서 (계단)
+def priority_steps():
+    c = Canvas(760, 300)
+    floor = 272
+    steps = [("의자 조절", "돈 안 듦"), ("화면 높이", "받침대·모니터암"), ("키보드·마우스", "몸 가까이"),
+             ("의자 교체", "조절이 안 될 때"), ("스탠딩 데스크", "서서 일할 수 있을 때")]
+    w, gap = 136, 8
+    for i, (name, note) in enumerate(steps):
+        x = 26 + i * (w + gap)
+        h = 46 + i * 38
+        c.rect(x, floor - h, w, h, rx=6, fill=TINT if i == 0 else "#fff")
+        c.text(x + w / 2, floor - h + 28, name, size=15.5, anchor="middle", fill=INK, weight=700)
+        c.text(x + w / 2, floor - h - 12, note, size=13, anchor="middle")
+    c.line((14, floor), (746, floor))
+    c.line((40, 34), (300, 34), GREEN, 1.2)
+    c.poly([(300, 29), (310, 34), (300, 39)], fill=GREEN, stroke=GREEN)
+    c.text(40, 22, "먼저 할 것", size=13, fill=GREEN)
+    c.text(722, 22, "비용과 조건이 커짐", size=13, anchor="end")
+    return c.svg("허리가 불편할 때 바꾸는 순서: 의자 조절, 화면 높이, 키보드와 마우스, 의자 교체, 스탠딩 데스크. 뒤로 갈수록 비용과 조건이 커진다")
+
+
+# ---------------------------------------------------------------- 의자 점검 기준 (옆에서, 실제 cm 비율)
+def chair_check():
+    K = 2.75
+    c = Canvas(760, 452)
+    floor, D, x0 = 424, 65, 250
+    P = lambda x, y: (x0 + x * K, floor - y * K)
+    c.line(P(-30, 0), P(120, 0))
+    X, Y = P(40, D); c.rect(X, Y, 76 * K, 3 * K, rx=2)                  # 책상
+    X, Y = P(110, D - 3); c.rect(X, Y, 3 * K, (D - 3) * K)
+    X, Y = P(-4, 47); c.rect(X, Y, 44 * K, 4 * K, rx=3)                 # 좌판
+    X, Y = P(1.5, 98); c.rect(X, Y, 4 * K, 44 * K, rx=4)                # 등받이
+    X, Y = P(16, 43); c.rect(X, Y, 3 * K, 43 * K)
+    c.line(P(2, 0.4), P(33, 0.4))
+    _sit(c, P, K, (60, 67))
+    X, Y = P(1.5, 76); c.rect(X, Y, 3.5 * K, 16 * K, rx=2, fill=TINT)   # 요추 받침 (등받이 허리 부분)
+    # 좌판 높이
+    c.dim(P(-30, 0), P(-30, 47))
+    c.text(P(-34, 0)[0], P(0, 20)[1], "좌판 높이", size=14, anchor="end")
+    c.text(P(-34, 0)[0], P(0, 20)[1] + 20, "35~45cm 조절", size=14, anchor="end")
+    # 좌판 깊이
+    c.dim(P(5.5, 38), P(40, 38))
+    c.text(P(15, 0)[0] - 4, P(0, 38)[1] + 22, "깊이 38~42cm", size=13.5, anchor="end")
+    # 요추 받침
+    a = P(6, 68)
+    c.line(a, (a[0] - 70, a[1]), GREEN, 1.2)
+    c.circle(a, 2.8, fill=GREEN, stroke="none")
+    c.text(a[0] - 76, a[1] - 4, "등받이가 허리를", size=14, anchor="end")
+    c.text(a[0] - 76, a[1] + 16, "받치게 (높이·각도 조절)", size=14, anchor="end")
+    # 책상 높이
+    b = P(116, D + 1.5)
+    c.line(b, (b[0] + 30, b[1]), GREEN, 1.2)
+    c.text(b[0] + 36, b[1] - 4, "책상 60~70cm", size=14)
+    c.text(b[0] + 36, b[1] + 16, "팔꿈치 높이 근처", size=14)
+    # 발
+    f = P(56, 3)
+    c.line(f, (P(116, 0)[0] + 8, f[1] - 26), GREEN, 1.2)
+    c.circle(f, 2.8, fill=GREEN, stroke="none")
+    c.text(P(116, 0)[0] + 14, f[1] - 30, "발바닥 전체가 바닥에", size=14)
+    c.text(P(116, 0)[0] + 14, f[1] - 10, "(안 닿으면 발 받침대)", size=14)
+    c.text(380, 30, "깊숙이 앉아 등을 등받이에 붙여요", size=16, anchor="middle", fill=INK, weight=700)
+    return c.svg("옆에서 본 의자 점검 기준: 좌판 높이 35~45cm 조절, 좌판 깊이 38~42cm, 등받이가 허리를 받치고, 발바닥 전체가 바닥에, 책상은 팔꿈치 높이 근처")
+
+
 if __name__ == "__main__":
     open("kbd-top.svg", "w", encoding="utf-8").write(kbd_top())
     open("kbd-side.svg", "w", encoding="utf-8").write(kbd_side())
@@ -598,3 +662,5 @@ if __name__ == "__main__":
     open("mouse-hand-size.svg", "w", encoding="utf-8").write(hand_size())
     open("stand-write.svg", "w", encoding="utf-8").write(stand_write())
     open("stand-space.svg", "w", encoding="utf-8").write(stand_space())
+    open("priority-steps.svg", "w", encoding="utf-8").write(priority_steps())
+    open("chair-check.svg", "w", encoding="utf-8").write(chair_check())
