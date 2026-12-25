@@ -653,6 +653,60 @@ def chair_check():
     return c.svg("옆에서 본 의자 점검 기준: 좌판 높이 35~45cm 조절, 좌판 깊이 38~42cm, 등받이가 허리를 받치고, 발바닥 전체가 바닥에, 책상은 팔꿈치 높이 근처")
 
 
+# ---------------------------------------------------------------- 책상·의자 높이 계산 (옆에서, 실제 cm 비율)
+def _height_panel(c, x0, floor, K, seat, desk, foot):
+    """seat: 좌판 높이, desk: 책상 높이, foot: 발받침 높이(cm). 사람 치수는 _sit 기준(오금 47, 팔꿈치 좌판+21)."""
+    lift = seat - 47
+    P0 = lambda x, y: (x0 + x * K, floor - y * K)
+    P = lambda x, y: (x0 + x * K, floor - (y + lift) * K)
+    c.line(P0(-8, 0), P0(112, 0))
+    if foot:
+        X, Y = P0(38, foot); c.rect(X, Y, 26 * K, foot * K, rx=3, fill=TINT)
+    X, Y = P0(40, desk); c.rect(X, Y, 70 * K, 3 * K, rx=2)
+    X, Y = P0(104, desk - 3); c.rect(X, Y, 3 * K, (desk - 3) * K)
+    X, Y = P(-4, 47); c.rect(X, Y, 44 * K, 4 * K, rx=3)
+    X, Y = P(1.5, 98); c.rect(X, Y, 4 * K, 44 * K, rx=4)
+    X, Y = P0(16, seat - 4); c.rect(X, Y, 3 * K, (seat - 4) * K)
+    c.line(P0(2, 0.4), P0(33, 0.4))
+    _sit(c, P, K, (58, desk - lift + 2))
+    return P0, P
+
+
+def height_calc():
+    K = 2.6
+    c = Canvas(760, 420)
+    floor, x0 = 392, 250
+    P0, P = _height_panel(c, x0, floor, K, 47, 68, 0)
+    c.dim(P0(-22, 0), P0(-22, 47))
+    c.text(P0(-26, 0)[0], P0(0, 27)[1], "A 오금 높이", size=14, anchor="end")
+    c.text(P0(-26, 0)[0], P0(0, 27)[1] + 20, "= 의자 높이", size=14, anchor="end")
+    c.dim(P0(-22, 47), P0(-22, 68))
+    c.text(P0(-26, 0)[0], P0(0, 60)[1], "B 좌판에서", size=14, anchor="end")
+    c.text(P0(-26, 0)[0], P0(0, 60)[1] + 20, "팔꿈치까지", size=14, anchor="end")
+    c.dim(P0(118, 0), P0(118, 68))
+    c.text(P0(122, 0)[0], P0(0, 36)[1], "A + B", size=14)
+    c.text(P0(122, 0)[0], P0(0, 36)[1] + 20, "= 책상 높이", size=14)
+    c.text(380, 30, "줄자로 두 군데만 재면 돼요", size=16, anchor="middle", fill=INK, weight=700)
+    return c.svg("옆에서 본 높이 계산: 바닥에서 무릎 뒤(오금)까지 높이가 의자 높이, 여기에 좌판에서 팔꿈치까지 높이를 더하면 책상 높이")
+
+
+def height_fixed_desk():
+    K = 2.2
+    c = Canvas(760, 440)
+    floor = 412
+    for x0, seat, foot, t, sub in ((70, 47, 0, "책상이 높은데 의자를 그대로 두면", "팔꿈치보다 책상이 높아 어깨가 들려요"),
+                                   (430, 52, 5, "의자를 올리고 발받침으로 채우면", "팔꿈치 = 책상, 발은 받침 위에")):
+        desk = 73
+        P0, P = _height_panel(c, x0, floor, K, seat, desk, foot)
+        mx = x0 + 52 * K
+        c.text(mx, 26, t, size=15, anchor="middle", fill=INK, weight=700)
+        c.text(mx, 48, sub, size=13, anchor="middle")
+        if foot:
+            c.dim(P0(67, 0), P0(67, foot))
+            c.text(P0(70.5, 0)[0], P0(0, 1)[1], f"발받침 {foot}cm", size=12.5)
+    return c.svg("높이가 고정된 책상: 의자를 그대로 두면 책상이 팔꿈치보다 높아 어깨가 들리고, 의자를 올린 뒤 발받침으로 바닥을 채우면 팔꿈치와 책상 높이가 맞는다")
+
+
 if __name__ == "__main__":
     open("kbd-top.svg", "w", encoding="utf-8").write(kbd_top())
     open("kbd-side.svg", "w", encoding="utf-8").write(kbd_side())
@@ -664,3 +718,5 @@ if __name__ == "__main__":
     open("stand-space.svg", "w", encoding="utf-8").write(stand_space())
     open("priority-steps.svg", "w", encoding="utf-8").write(priority_steps())
     open("chair-check.svg", "w", encoding="utf-8").write(chair_check())
+    open("height-calc.svg", "w", encoding="utf-8").write(height_calc())
+    open("height-fixed-desk.svg", "w", encoding="utf-8").write(height_fixed_desk())
