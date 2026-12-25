@@ -762,6 +762,68 @@ def cushion_size():
     return c.svg("두 허리쿠션의 앞모습 크기 비교. 아라홈 코어백은 37 x 39cm에 두께 8.5cm, 발란스코드는 35 x 49.5cm의 T자 모양에 두께는 등 5cm, 허리 10cm")
 
 
+def footrest_decide():
+    """발받침대가 필요한지 가리는 질문 세 개. 휴대폰에서도 읽히게 글자를 크게."""
+    c = Canvas(760, 470)
+    rows = [("팔꿈치를 책상에 맞췄을 때", "발바닥이 다 닿나요?", "발받침대 없이", "그대로 써요"),
+            ("의자를 더 내려도", "팔꿈치 높이가 맞나요?", "의자를", "내려요"),
+            ("책상 높이를", "낮출 수 있나요?", "책상을", "내려요")]
+    for i, (a, b, r1, r2) in enumerate(rows):
+        y = 16 + i * 122
+        c.rect(30, y, 330, 78, rx=10)
+        c.text(195, y + 33, a, size=18, anchor="middle", fill=INK)
+        c.text(195, y + 59, b, size=18, anchor="middle", fill=INK, weight=700)
+        c.line((360, y + 39), (508, y + 39), GREEN, 1.4)
+        c.poly([(508, y + 33), (518, y + 39), (508, y + 45)], fill=GREEN, stroke=GREEN)
+        c.text(434, y + 29, "예", size=17, anchor="middle")
+        c.rect(522, y, 208, 78, rx=10)
+        c.text(626, y + 33, r1, size=18, anchor="middle", fill=INK)
+        c.text(626, y + 59, r2, size=18, anchor="middle", fill=INK)
+        c.line((195, y + 78), (195, y + 110), GREEN, 1.4)
+        c.poly([(189, y + 110), (195, y + 120), (201, y + 110)], fill=GREEN, stroke=GREEN)
+        c.text(209, y + 105, "아니요", size=17)
+    c.rect(30, 382, 330, 70, rx=10, fill=TINT)
+    c.text(195, 424, "발받침대가 필요해요", size=20, anchor="middle", weight=700)
+    return c.svg("발받침대가 필요한지 가리는 질문 세 가지. 팔꿈치를 책상에 맞췄을 때 발이 닿지 않고, 의자를 내려도 팔꿈치 높이가 맞지 않고, 책상도 낮출 수 없다면 발받침대가 필요하다")
+
+
+def footrest_height():
+    K = 2.9
+    c = Canvas(760, 470)
+    P0, P = _height_panel(c, 185, 442, K, 56, 77, 9)
+    c.dim(P0(-18, 0), P0(-18, 56))
+    c.text(P0(-22, 0)[0], P0(0, 26)[1], "의자 높이", size=18, anchor="end")
+    for y, x in ((56, 60), (9, 65)):
+        c.line(P0(x, y), P0(120, y), GREEN, 1, dash="4 4")
+    c.dim(P0(120, 9), P0(120, 56))
+    c.dim(P0(120, 0), P0(120, 9))
+    c.text(P0(124, 0)[0], P0(0, 31)[1], "오금 높이", size=18)
+    c.text(P0(124, 0)[0], P0(0, 2.5)[1], "발받침대 높이", size=18)
+    return c.svg("옆에서 본 앉은 자세. 의자 높이에서 오금 높이를 뺀 만큼이 발받침대 높이")
+
+
+def footrest_check():
+    c = Canvas(760, 330)
+    c.text(200, 30, "옆에서 본 높이", size=18, anchor="middle", fill=INK, weight=700)
+    c.line((40, 260), (360, 260))
+    c.poly([(125, 260), (137, 260), (150, 214), (138, 217)])                # 앞다리
+    c.poly([(258, 260), (272, 260), (272, 158), (258, 162)])                # 뒷다리
+    c.poly([(100, 220), (290, 146), (294, 156), (104, 230)], fill=TINT)     # 발판
+    c.poly([(290, 156), (290, 122), (300, 122), (300, 156)])                # 틀 끝
+    c.dim((322, 122), (322, 260))
+    c.text(332, 186, "맨 위", size=17)
+    c.dim((82, 224), (82, 260))
+    c.text(72, 248, "발판", size=17, anchor="end")
+    c.text(200, 300, "표기 높이가 어느 쪽인지 확인", size=17, anchor="middle")
+    c.text(570, 30, "위에서 본 너비", size=18, anchor="middle", fill=INK, weight=700)
+    c.rect(450, 84, 240, 150, rx=10, fill=TINT)
+    for x in (510, 590):
+        c.rect(x - 3, 96, 46, 124, rx=22)
+    c.dim((450, 258), (690, 258))
+    c.text(570, 300, "두 발이 나란히 올라가는지", size=17, anchor="middle")
+    return c.svg("발받침대를 고를 때 볼 곳. 맨 위 높이와 발판 높이는 다를 수 있고, 너비는 두 발이 나란히 올라가야 한다")
+
+
 if __name__ == "__main__":
     open("kbd-top.svg", "w", encoding="utf-8").write(kbd_top())
     open("kbd-side.svg", "w", encoding="utf-8").write(kbd_side())
@@ -777,3 +839,6 @@ if __name__ == "__main__":
     open("height-fixed-desk.svg", "w", encoding="utf-8").write(height_fixed_desk())
     open("cushion-depth.svg", "w", encoding="utf-8").write(cushion_depth())
     open("cushion-size.svg", "w", encoding="utf-8").write(cushion_size())
+    open("footrest-decide.svg", "w", encoding="utf-8").write(footrest_decide())
+    open("footrest-height.svg", "w", encoding="utf-8").write(footrest_height())
+    open("footrest-check.svg", "w", encoding="utf-8").write(footrest_check())
