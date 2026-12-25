@@ -707,6 +707,61 @@ def height_fixed_desk():
     return c.svg("높이가 고정된 책상: 의자를 그대로 두면 책상이 팔꿈치보다 높아 어깨가 들리고, 의자를 올린 뒤 발받침으로 바닥을 채우면 팔꿈치와 책상 높이가 맞는다")
 
 
+def cushion_depth():
+    """허리쿠션 두께만큼 몸이 앞으로 나와 좌판에 남는 깊이가 줄어드는 모습 (옆모습, cm 비율)."""
+    K = 2.4
+    c = Canvas(760, 430)
+    floor, S = 394, 47
+    for x0, d, t, sub in ((110, 0, "쿠션이 없을 때", "좌판 깊이를 그대로 써요"),
+                          (480, 8, "허리쿠션을 달면", "두꺼울수록 몸이 앞으로 나와요")):
+        P0 = lambda x, y, x0=x0: (x0 + x * K, floor - y * K)
+        P = lambda x, y, x0=x0, d=d: (x0 + (x + d) * K, floor - y * K)
+        c.line(P0(-14, 0), P0(82, 0))
+        X, Y = P0(1.5, 100); c.rect(X, Y, 4 * K, 50 * K, rx=4)          # 등받이
+        X, Y = P0(3, S); c.rect(X, Y, 44 * K, 4 * K, rx=3)              # 좌판
+        X, Y = P0(22, 43); c.rect(X, Y, 3 * K, 43 * K)
+        c.line(P0(8, 0.4), P0(39, 0.4))
+        _sit(c, P, K, (44, 66))
+        if d:
+            X, Y = P0(5.5, 81); c.rect(X, Y, d * K, 24 * K, rx=8, fill=TINT)
+        mx = x0 + 32 * K
+        c.text(mx, 24, t, size=15, anchor="middle", fill=INK, weight=700)
+        c.text(mx, 45, sub, size=13, anchor="middle")
+    # 라벨은 오른쪽 그림에만
+    Q = lambda x, y: (480 + x * K, floor - y * K)
+    c.line(Q(5.5, 72), Q(-9, 72), stroke=GREEN)
+    c.text(Q(-10.5, 0)[0], Q(0, 72)[1] + 5, "허리쿠션", size=13, anchor="end")
+    return c.svg("의자를 옆에서 본 그림. 허리쿠션을 달면 쿠션 두께만큼 몸이 앞으로 나와 좌판에서 쓸 수 있는 깊이가 줄어든다")
+
+
+def cushion_size():
+    """두 쿠션을 같은 비율로 겹치지 않게 놓은 앞모습과 두께. 모양은 단순하게 그린다."""
+    K = 4.0
+    c = Canvas(760, 420)
+    base = 300
+    # A: 37 x 39 x 8.5
+    ax = 110
+    c.text(ax + 18.5 * K, 30, "아라홈 코어백", size=15, anchor="middle", fill=INK, weight=700)
+    c.rect(ax, base - 39 * K, 37 * K, 39 * K, rx=16)
+    c.dim((ax - 16, base - 39 * K), (ax - 16, base))
+    c.text(ax - 24, base - 19 * K, "39cm", size=13, anchor="end")
+    c.dim((ax, base + 18), (ax + 37 * K, base + 18))
+    c.text(ax + 18.5 * K, base + 40, "37cm", size=13, anchor="middle")
+    c.text(ax + 18.5 * K, base + 82, "두께 8.5cm", size=14, anchor="middle")
+    # B: 35 x 49.5, 등 부분 폭 15, 날개 높이 13.5
+    bx = 470
+    B = lambda x, y: (bx + x * K, base - y * K)
+    c.text(bx + 17.5 * K, 30, "발란스코드 카이로프랙틱", size=15, anchor="middle", fill=INK, weight=700)
+    c.poly([B(10, 49.5), B(25, 49.5), B(25, 21), B(29, 17.5), B(35, 17.5), B(35, 4), B(23, 4), B(19, 0), B(16, 0), B(12, 4), B(0, 4), B(0, 17.5), B(6, 17.5), B(10, 21)])
+    c.dim((bx - 16, base - 49.5 * K), (bx - 16, base))
+    c.text(bx - 24, base - 25 * K, "49.5cm", size=13, anchor="end")
+    c.dim((bx, base + 18), (bx + 35 * K, base + 18))
+    c.text(bx + 17.5 * K, base + 40, "35cm", size=13, anchor="middle")
+    c.text(B(28, 0)[0], B(0, 38)[1], "등 부분 폭 15cm", size=13)
+    c.text(bx + 17.5 * K, base + 82, "두께 등 5cm · 허리 10cm", size=14, anchor="middle")
+    return c.svg("두 허리쿠션의 앞모습 크기 비교. 아라홈 코어백은 37 x 39cm에 두께 8.5cm, 발란스코드는 35 x 49.5cm의 T자 모양에 두께는 등 5cm, 허리 10cm")
+
+
 if __name__ == "__main__":
     open("kbd-top.svg", "w", encoding="utf-8").write(kbd_top())
     open("kbd-side.svg", "w", encoding="utf-8").write(kbd_side())
@@ -720,3 +775,5 @@ if __name__ == "__main__":
     open("chair-check.svg", "w", encoding="utf-8").write(chair_check())
     open("height-calc.svg", "w", encoding="utf-8").write(height_calc())
     open("height-fixed-desk.svg", "w", encoding="utf-8").write(height_fixed_desk())
+    open("cushion-depth.svg", "w", encoding="utf-8").write(cushion_depth())
+    open("cushion-size.svg", "w", encoding="utf-8").write(cushion_size())
