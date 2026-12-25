@@ -3,7 +3,7 @@ Theme Name: 바른데스크
 Theme URI: https://barundesk.com/
 Description: 바른데스크 블로그용 Twenty Twenty-Five 자식 테마. 회백색 바탕, 먹색 글자, 초록 포인트 하나, 헤어라인 아이소메트릭 선 그림.
 Template: twentytwentyfive
-Version: 0.1.11
+Version: 0.1.13
 Requires at least: 6.7
 Requires PHP: 7.2
 License: GNU General Public License v2 or later
@@ -28,6 +28,19 @@ Text Domain: barundesk
 .bd-fig-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (max-width:520px){.bd-fig-pair{grid-template-columns:1fr}}
 .bd-fig figcaption{margin-top:10px;font-size:.82rem;color:var(--wp--preset--color--muted)}
+/* 휴대폰: 글 속 선 그림을 크게 두고 옆으로 밀어 본다. 안내와 설명글은 제자리에 (0.1.12) */
+@media (max-width:520px){
+	.wp-block-post-content .bd-fig:has(> svg,> .bd-fig-pair svg){overflow-x:auto;padding:14px;overscroll-behavior-x:contain}
+	.wp-block-post-content .bd-fig > svg{width:640px;max-width:none}
+	.wp-block-post-content .bd-fig > .bd-fig-pair:has(svg){grid-template-columns:repeat(2,440px);width:max-content}
+	.wp-block-post-content .bd-fig:has(> svg,> .bd-fig-pair svg)::before{content:"그림을 옆으로 밀어 보세요 →";position:sticky;left:0;display:block;width:max-content;margin-bottom:8px;font-size:.8rem;color:var(--wp--preset--color--muted)}
+	.wp-block-post-content .bd-fig > figcaption{position:sticky;left:0}
+	/* 첫 화면 그림은 밀지 않고 글자만 키운다 */
+	.bd-hero .bd-fig svg{overflow:visible}
+	.bd-hero .bd-fig svg text{font-size:26px}
+	/* 제목과 표는 단어 중간에서 줄을 바꾸지 않는다 */
+	h1,h2,h3,.wp-block-table th,.wp-block-table td{word-break:keep-all;overflow-wrap:break-word}
+}
 /* 운영자가 직접 찍은 사진 (upload_photo.py) */
 .bd-photo img{display:block;width:100%;height:auto;border:1px solid var(--wp--preset--color--line);border-radius:10px}
 .bd-photo-tall img{max-width:380px;margin-inline:auto}
@@ -46,6 +59,11 @@ Text Domain: barundesk
 .bd-summary li + li{margin-top:2px}
 .bd-summary > p:last-child{font-size:.9rem;color:var(--wp--preset--color--muted)}
 .bd-source{font-size:.82rem;color:var(--wp--preset--color--muted)}
+
+/* "한눈에 비교" 표: 두 제품 열을 같은 너비로 (0.1.13)
+   비교표는 7줄 이상, 선택표·점검표는 그보다 짧아서 줄 수로 구분한다. */
+.wp-block-table table:has(tbody tr:nth-child(7)){table-layout:fixed;width:100%}
+.wp-block-table table:has(tbody tr:nth-child(7)) th:first-child,.wp-block-table table:has(tbody tr:nth-child(7)) td:first-child{width:22%}
 
 /* 쿠팡 파트너스 위젯(120×240) 모음: 스크롤과 상관없이 화면 오른쪽 위에 고정
    - 1120px 이상: 본문 오른쪽 여백에

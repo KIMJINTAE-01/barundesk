@@ -38,7 +38,7 @@
 		},
 		"typography": {
 			"fontFamily": "var:preset|font-family|pretendard",
-			"fontSize": "1.0625rem",
+			"fontSize": "clamp(1rem, 4.5vw, 1.0625rem)",
 			"lineHeight": "1.8",
 			"letterSpacing": "-0.01em",
 			"fontWeight": "400"
@@ -56,8 +56,8 @@
 				}
 			},
 			"h1": { "typography": { "fontSize": "clamp(1.8rem, 4vw, 2.4rem)" } },
-			"h2": { "typography": { "fontSize": "1.6rem" } },
-			"h3": { "typography": { "fontSize": "1.25rem" } },
+			"h2": { "typography": { "fontSize": "clamp(1.35rem, 5.6vw, 1.6rem)" } },
+			"h3": { "typography": { "fontSize": "clamp(1.15rem, 4.8vw, 1.25rem)" } },
 			"button": {
 				"color": {
 					"background": "var:preset|color|ink",
