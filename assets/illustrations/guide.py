@@ -824,6 +824,86 @@ def footrest_check():
     return c.svg("발받침대를 고를 때 볼 곳. 맨 위 높이와 발판 높이는 다를 수 있고, 너비는 두 발이 나란히 올라가야 한다")
 
 
+def _monitor_side(c, Q, x, top, h=32, foot=0, stroke=INK):
+    """옆에서 본 모니터. top = 화면 윗줄 높이(책상 면 기준 cm), foot = 스탠드 발이 놓인 높이."""
+    X, Y = Q(x + 3, top - h * 0.45); c.rect(X, Y, 3 * c.K, (top - h * 0.45 - foot) * c.K)
+    X, Y = Q(x - 5, foot + 1.6); c.rect(X, Y, 19 * c.K, 1.6 * c.K, rx=2)
+    X, Y = Q(x, top); c.rect(X, Y, 3 * c.K, h * c.K, rx=2)
+
+
+def stand_calc():
+    """눈높이 − 화면 윗줄 = 받침대 높이. 책상 64cm, 눈높이는 책상 위 약 50cm(그림 비율에 맞춤)."""
+    c = Canvas(760, 470); c.K = K = 5.6
+    base = 400
+    Q = lambda x, y: (150 + x * K, base - y * K)
+    X, Y = Q(-22, 0); c.rect(X, Y, 118 * K * 0.92, 3 * K, rx=2)              # 책상 상판
+    # 사람: 머리와 어깨만
+    d = "M" + " L".join(f"{a:.1f},{b:.1f}" for a, b in (Q(-7, 7), Q(-6, 27)))
+    c.add(f'<path d="{d}" fill="none" stroke="{INK}" stroke-width="{17 * K:.1f}"/>')
+    c.add(f'<path d="{d}" fill="none" stroke="#fff" stroke-width="{17 * K - 2.2:.1f}"/>')
+    hx, hy = Q(-5, 49)
+    c.circle((hx, hy), round(12.5 * K, 1))
+    eye = Q(2, 50); c.circle(eye, 3, fill=INK)
+    c.limb([Q(-4, 26), Q(2, 5.5), Q(22, 4.5)], w=9 * K)
+    # 받침대 10cm 위의 모니터
+    X, Y = Q(42, 10); c.rect(X, Y, 26 * K, 1.4 * K, rx=2, fill=TINT)
+    for x in (43, 65.6):
+        X, Y = Q(x, 8.6); c.rect(X, Y, 1.4 * K, 8.6 * K, fill=TINT)
+    _monitor_side(c, Q, 50, 50, foot=10)
+    c.line(eye, Q(84, 50), GREEN, 1.3, dash="6 5")
+    c.text(*Q(18, 52), "눈높이 = 화면 윗줄", size=18)
+    c.dim(Q(82, 0), Q(82, 10)); c.dim(Q(82, 10), Q(82, 50))
+    c.text(Q(84, 0)[0], Q(0, 32)[1], "지금 화면", size=17); c.text(Q(84, 0)[0], Q(0, 28)[1], "윗줄 높이", size=17)
+    c.text(Q(84, 0)[0], Q(0, 6)[1], "받침대", size=17); c.text(Q(84, 0)[0], Q(0, 2)[1], "높이", size=17)
+    c.dim(Q(30, 0), Q(30, 50))
+    c.text(Q(28.5, 0)[0], Q(0, 35)[1], "책상에서", size=17, anchor="end"); c.text(Q(28.5, 0)[0], Q(0, 31)[1], "눈까지", size=17, anchor="end")
+    return c.svg("옆에서 본 받침대 높이 계산. 책상 면에서 눈까지 높이에서 지금 화면 윗줄 높이를 빼면 받침대 높이")
+
+
+def stand_compare():
+    c = Canvas(760, 400); K = 4.0
+    base = 310
+    eye_y = base - 50 * K
+    for i, (h, t) in enumerate(((5, "조금 낮아요"), (10, "딱 맞아요"), (15, "너무 높아요"))):
+        cx = 135 + i * 245
+        c.rect(cx - 112, base, 224, 9, rx=2)
+        c.rect(cx - 75, base - h * K, 150, 5, rx=2, fill=TINT)
+        for x in (cx - 73, cx + 67):
+            c.rect(x, base - h * K + 5, 6, h * K - 5, fill=TINT)
+        y = base - h * K
+        c.rect(cx - 8, y - 14 * K, 16, 14 * K - 5)
+        c.rect(cx - 42, y - 6, 84, 6, rx=2)
+        c.rect(cx - 106, y - 40 * K, 212, 30 * K, rx=4)
+        c.text(cx, 28, f"받침대 {h}cm", size=19, anchor="middle", fill=INK, weight=700)
+        c.text(cx, 360, t, size=18, anchor="middle")
+    c.line((16, eye_y), (744, eye_y), GREEN, 1.6, dash="7 5")
+    c.text(744, eye_y - 9 - 0, "", size=16, anchor="end")
+    c.text(380, 390, "점선 = 눈높이", size=16, anchor="middle", weight=500)
+    return c.svg("같은 모니터를 5cm, 10cm, 15cm 받침대에 올린 비교. 5cm는 화면 윗줄이 눈높이보다 낮고 10cm는 맞고 15cm는 눈높이보다 높다")
+
+
+def stand_check():
+    c = Canvas(760, 330)
+    c.text(200, 30, "위에서 본 상판", size=18, anchor="middle", fill=INK, weight=700)
+    c.rect(50, 80, 300, 150, rx=8, fill=TINT)
+    c.rect(130, 108, 140, 94, rx=10)
+    c.text(200, 161, "스탠드 발", size=17, anchor="middle", fill=INK)
+    c.dim((366, 80), (366, 230)); c.text(376, 161, "깊이", size=17)
+    c.dim((50, 248), (350, 248)); c.text(200, 274, "가로", size=17, anchor="middle")
+    c.text(200, 312, "발이 상판 안에 들어오는지", size=17, anchor="middle")
+    c.text(580, 30, "앞에서 본 높이", size=18, anchor="middle", fill=INK, weight=700)
+    c.line((440, 230), (725, 230))
+    c.rect(470, 120, 220, 16, rx=2, fill=TINT)
+    for x in (474, 674):
+        c.rect(x, 136, 12, 94, fill=TINT)
+    c.rect(506, 214, 148, 15, rx=3)
+    c.text(580, 206, "키보드", size=16, anchor="middle", fill=INK)
+    c.dim((454, 120), (454, 230)); c.text(446, 112, "표기 높이", size=16, anchor="middle")
+    c.dim((662, 137), (662, 229)); c.text(655, 172, "안쪽 높이", size=16, anchor="end")
+    c.text(580, 312, "키보드가 들어가는지", size=17, anchor="middle")
+    return c.svg("받침대를 고를 때 볼 곳. 모니터 스탠드 발이 상판 안에 들어오는지, 상판 두께를 뺀 안쪽 높이가 충분한지 확인")
+
+
 if __name__ == "__main__":
     open("kbd-top.svg", "w", encoding="utf-8").write(kbd_top())
     open("kbd-side.svg", "w", encoding="utf-8").write(kbd_side())
@@ -842,3 +922,6 @@ if __name__ == "__main__":
     open("footrest-decide.svg", "w", encoding="utf-8").write(footrest_decide())
     open("footrest-height.svg", "w", encoding="utf-8").write(footrest_height())
     open("footrest-check.svg", "w", encoding="utf-8").write(footrest_check())
+    open("stand-calc.svg", "w", encoding="utf-8").write(stand_calc())
+    open("stand-compare.svg", "w", encoding="utf-8").write(stand_compare())
+    open("stand-check.svg", "w", encoding="utf-8").write(stand_check())
