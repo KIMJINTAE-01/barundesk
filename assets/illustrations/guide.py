@@ -904,6 +904,66 @@ def stand_check():
     return c.svg("받침대를 고를 때 볼 곳. 모니터 스탠드 발이 상판 안에 들어오는지, 상판 두께를 뺀 안쪽 높이가 충분한지 확인")
 
 
+def _merged(c, limbs):
+    """여러 막대(점들, 굵기)를 하나의 실루엣으로 합쳐 그린다."""
+    for white in (False, True):
+        for pts, w in limbs:
+            d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+            c.add(f'<path d="{d}" fill="none" stroke="{"#fff" if white else INK}" stroke-width="{w - 2.2 if white else w:.1f}"/>')
+
+
+def _low_keyboard(c, P, x0=7, front=2.0, back=2.5, n=6):
+    c.poly([P(x0, 0), P(x0 + 13, 0), P(x0 + 13, back), P(x0, front)])
+    for i in range(n):
+        x = x0 + 0.8 + i * 2; y = front + (x - x0) * (back - front) / 13
+        c.poly([P(x, y), P(x + 1.6, y), P(x + 1.6, y + 0.8), P(x, y + 0.8)])
+
+
+def palm_use():
+    """치는 동안은 손을 띄우고, 쉴 때는 손바닥 아래쪽을 받침대에 얹는다."""
+    K = 10
+    c = Canvas(760, 330)
+    base = 262
+    for x0, title, note, rest in ((160, "치는 동안", "손을 띄워요", False), (548, "쉬는 동안", "손바닥 아래쪽을 얹어요", True)):
+        P = lambda x, y, x0=x0: (x0 + x * K, base - y * K)
+        c.line(P(-13, 0), P(21, 0))
+        X, Y = P(-1.5, 2); c.rect(X, Y, 8 * K, 2 * K, rx=9, fill=TINT)
+        _low_keyboard(c, P)
+        if rest:
+            _merged(c, [([P(-13, 6.6), P(-2.5, 5.2)], 5.2 * K), ([P(-2.5, 5.0), P(4.6, 4.3)], 4.4 * K), ([P(4.6, 4.6), P(12.5, 4.2)], 1.7 * K)])
+            m = P(2.5, 2.1)
+        else:
+            _merged(c, [([P(-13, 6.8), P(-1, 6.3)], 5.2 * K), ([P(-1, 6.2), P(7, 6.1)], 4.4 * K), ([P(7, 6.2), P(11.8, 5.6), P(12.6, 4.2)], 1.7 * K)])
+            c.dim(P(2.5, 2.1), P(2.5, 3.9), tick=5)
+            m = P(1.5, 3.9)
+        cx = P(4, 0)[0]
+        c.text(cx, 34, title, size=20, anchor="middle", fill=INK, weight=700)
+        c.text(cx, 64, note, size=18, anchor="middle")
+        c.text(P(2.5, 0)[0], base + 28, "받침대", size=17, anchor="middle", fill=INK)
+        c.text(P(13.5, 0)[0], base + 28, "키보드", size=17, anchor="middle", fill=INK)
+        if rest:
+            c.circle(m, 4, fill=GREEN, stroke="none")
+    return c.svg("옆에서 본 손목받침대 사용법. 치는 동안은 손을 받침대에서 띄우고, 쉬는 동안은 손바닥 아래쪽을 받침대에 얹는다")
+
+
+def palm_height():
+    K = 11
+    c = Canvas(760, 250)
+    base = 160
+    for i, (h, t) in enumerate(((0.9, "너무 낮아요"), (2.4, "딱 맞아요"), (4.6, "너무 높아요"))):
+        x0 = 30 + i * 248
+        P = lambda x, y, x0=x0: (x0 + x * K, base - y * K)
+        c.line(P(-1, 0), P(20, 0))
+        X, Y = P(0, h); c.rect(X, Y, 6.6 * K, h * K, rx=min(9, h * K / 2), fill=TINT)
+        _low_keyboard(c, P, x0=6.8, front=2.4, back=2.9)
+        c.line(P(-1, 2.4), P(20, 2.4), GREEN, 1.6, dash="6 4")
+        c.text(P(9.5, 0)[0], 40, t, size=19, anchor="middle", fill=INK, weight=700)
+        c.text(P(3.3, 0)[0], base + 26, "받침대", size=16, anchor="middle")
+        c.text(P(13.3, 0)[0], base + 26, "키보드", size=16, anchor="middle")
+    c.text(380, 232, "점선 = 키보드 앞쪽 높이", size=17, anchor="middle")
+    return c.svg("받침대 높이 비교. 받침대 윗면이 키보드 앞쪽 높이보다 낮은 경우, 같은 경우, 높은 경우")
+
+
 if __name__ == "__main__":
     open("kbd-top.svg", "w", encoding="utf-8").write(kbd_top())
     open("kbd-side.svg", "w", encoding="utf-8").write(kbd_side())
@@ -925,3 +985,5 @@ if __name__ == "__main__":
     open("stand-calc.svg", "w", encoding="utf-8").write(stand_calc())
     open("stand-compare.svg", "w", encoding="utf-8").write(stand_compare())
     open("stand-check.svg", "w", encoding="utf-8").write(stand_check())
+    open("palm-use.svg", "w", encoding="utf-8").write(palm_use())
+    open("palm-height.svg", "w", encoding="utf-8").write(palm_height())
