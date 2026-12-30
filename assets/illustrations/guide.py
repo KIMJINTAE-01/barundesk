@@ -964,6 +964,69 @@ def palm_height():
     return c.svg("받침대 높이 비교. 받침대 윗면이 키보드 앞쪽 높이보다 낮은 경우, 같은 경우, 높은 경우")
 
 
+def arm_measure():
+    """모니터암 클램프를 달기 전에 재는 네 곳 (책상 뒤쪽 끝을 옆에서 본 모습)."""
+    c = Canvas(760, 400)
+    E, T, B = 500, 170, 208                                   # 상판 뒤쪽 끝, 윗면, 아랫면
+    c.rect(600, 40, 22, 330, fill=TINT); c.text(634, 70, "벽", size=18, fill=INK)
+    c.rect(40, T, E - 40, B - T)
+    c.rect(E - 2, 30, 14, T - 40, fill="#fff")                # 기둥
+    c.rect(E - 84, T - 11, 98, 11)                            # 위판
+    c.rect(E, T, 14, 124)                                     # 뒤판
+    c.rect(E - 84, 280, 98, 14)                               # 아래 팔
+    c.rect(E - 54, B + 9, 10, 100); c.rect(E - 72, B, 46, 9)  # 조임 나사와 받침
+    c.dim((150, T), (150, B), tick=6); c.text(166, T + 26, "① 상판 두께", size=18)
+    c.dim((E + 14, 330), (600, 330), tick=6); c.text(E + 50, 360, "② 뒤 공간", size=18, anchor="middle")
+    c.dim((E - 84, 140), (E - 4, 140), tick=6); c.text(E - 96, 146, "③ 물리는 깊이", size=18, anchor="end")
+    c.dim((350, B), (350, 308), tick=6); c.text(338, 266, "④ 아래쪽 여유", size=18, anchor="end")
+    return c.svg("모니터암을 달기 전에 재는 네 곳. 상판 두께, 책상 뒤 공간, 클램프가 물리는 깊이, 상판 아래 여유")
+
+
+def _clamp_side(c, x0, pad_y, pad_w=52):
+    """상판(두께 34) 뒤쪽 끝에 물린 클램프. pad_y: 아래 받침이 닿는 높이."""
+    E, T = x0 + 270, 130
+    c.rect(x0, T, 270, 34)
+    c.rect(E - 2, 74, 13, T - 84)
+    c.rect(E - 90, T - 10, 103, 10)
+    c.rect(E, T, 13, 126)
+    c.rect(E - 90, 244, 103, 12)
+    c.rect(E - 61, pad_y + 8, 10, 264 - pad_y - 8 + 8)
+    return E, T + 34
+
+
+def arm_frame():
+    c = Canvas(760, 330)
+    for x0, title, ok in ((30, "프레임에 걸렸어요", False), (420, "받침목으로 평평하게", True)):
+        E, B = _clamp_side(c, x0, 196 if ok else 192)
+        c.rect(E - 78, B, 28, 32, fill="#fff")
+        if ok:
+            c.rect(E - 50, B, 44, 32, fill=TINT); c.rect(E - 82, B + 32, 62, 8)
+            c.text(E - 28, 306, "받침목", size=17, anchor="middle"); c.line((E - 28, 288), (E - 28, B + 22), GREEN)
+        else:
+            c.poly([(E - 84, 203), (E - 22, 178), (E - 19, 186), (E - 81, 211)])
+        c.text(E - 150, 226, "프레임", size=17, anchor="middle", fill=INK); c.line((E - 122, 218), (E - 70, B + 16), INK)
+        c.text(x0 + 150, 42, title, size=20, anchor="middle", fill=INK, weight=700)
+    return c.svg("책상 밑 프레임에 클램프가 비스듬히 걸린 모습과, 프레임과 같은 높이의 받침목을 대서 평평하게 물린 모습")
+
+
+def arm_plate():
+    c = Canvas(760, 330)
+    for x0, title, ok in ((30, "보강판 없이", False), (420, "보강판을 대면", True)):
+        E, B = _clamp_side(c, x0, 172 if ok else 164)
+        c.rect(E - 78, B + (8 if ok else 0), 44, 8)
+        if ok:
+            c.rect(E - 160, 122, 160, 8, fill=TINT); c.rect(E - 90, 112, 103, 10)
+            c.rect(E - 116, B, 116, 8, fill=TINT)
+            xs = [E - 150 + i * 28 for i in range(6)]
+        else:
+            xs = [E - 82, E - 66, E - 50, E - 34]
+        for x in xs:
+            c.line((x, 137), (x, 153), GREEN, 1.8); c.line((x - 4, 148), (x, 154), GREEN, 1.8); c.line((x + 4, 148), (x, 154), GREEN, 1.8)
+        c.text(x0 + 150, 42, title, size=20, anchor="middle", fill=INK, weight=700)
+        c.text(x0 + 130, 306, "넓은 면으로 나뉘어요" if ok else "좁은 곳에 힘이 몰려요", size=18, anchor="middle")
+    return c.svg("클램프가 상판을 누르는 힘 비교. 보강판이 없으면 좁은 곳에 몰리고, 보강판을 대면 넓은 면으로 나뉜다")
+
+
 if __name__ == "__main__":
     open("kbd-top.svg", "w", encoding="utf-8").write(kbd_top())
     open("kbd-side.svg", "w", encoding="utf-8").write(kbd_side())
@@ -987,3 +1050,6 @@ if __name__ == "__main__":
     open("stand-check.svg", "w", encoding="utf-8").write(stand_check())
     open("palm-use.svg", "w", encoding="utf-8").write(palm_use())
     open("palm-height.svg", "w", encoding="utf-8").write(palm_height())
+    open("arm-measure.svg", "w", encoding="utf-8").write(arm_measure())
+    open("arm-frame.svg", "w", encoding="utf-8").write(arm_frame())
+    open("arm-plate.svg", "w", encoding="utf-8").write(arm_plate())
