@@ -1027,6 +1027,75 @@ def arm_plate():
     return c.svg("클램프가 상판을 누르는 힘 비교. 보강판이 없으면 좁은 곳에 몰리고, 보강판을 대면 넓은 면으로 나뉜다")
 
 
+def _slab(c, x, y, length, deg, depth=9, fill="#fff"):
+    """(x, y)에서 deg 방향으로 뻗는 얇은 판(위에서 본 모니터·받침대). 두께는 뒤쪽(위)으로."""
+    a = math.radians(deg); ux, uy = math.cos(a), math.sin(a); nx, ny = (uy, -ux) if ux > 0 else (-uy, ux)
+    e = (x + ux * length, y + uy * length)
+    c.poly([(x, y), e, (e[0] + nx * depth, e[1] + ny * depth), (x + nx * depth, y + ny * depth)], fill=fill)
+    return e
+
+
+def _head_top(c, x, y):
+    c.limb([(x - 34, y + 24), (x + 34, y + 24)], 28); c.circle((x, y), 17)
+
+
+def dual_angle():
+    c = Canvas(760, 400)
+    W, Y = 150, 130
+    cx = 104
+    c.line((cx, Y + 4), (cx, 288), GREEN, 1.2, dash="4 5")
+    _slab(c, cx - W / 2, Y, W, 0); e = _slab(c, cx + W / 2 + 3, Y, W, 30)
+    c.line((cx + W / 2 + 3, Y), (e[0] + 30, Y), GREEN, 1.2, dash="4 5")
+    c.dim((e[0] + 14, Y), (e[0] + 14, e[1]), tick=6)
+    c.text(e[0] + 24, (Y + e[1]) / 2 + 6, "폭의 절반", size=17)
+    c.text(cx + W / 2 + 62, Y + 24, "30°", size=16)
+    _head_top(c, cx, 310)
+    c.text(cx, 104, "주 화면", size=17, anchor="middle", fill=INK); c.text(cx + 126, 226, "보조 화면", size=17, anchor="middle", fill=INK)
+    c.text(180, 40, "한 화면을 주로 쓸 때", size=20, anchor="middle", fill=INK, weight=700)
+    c.text(180, 384, "주 화면이 정면", size=18, anchor="middle")
+    cx = 594
+    c.line((cx, Y + 4), (cx, 288), GREEN, 1.2, dash="4 5")
+    _slab(c, cx + 2, Y, W, 15); _slab(c, cx - 2, Y, W, 165)
+    _head_top(c, cx, 310)
+    c.text(cx + 96, Y - 8, "15°", size=16, anchor="middle"); c.text(cx - 96, Y - 8, "15°", size=16, anchor="middle")
+    c.text(cx, 40, "비슷하게 쓸 때", size=20, anchor="middle", fill=INK, weight=700)
+    c.text(cx, 384, "만나는 곳이 정면", size=18, anchor="middle")
+    return c.svg("위에서 본 듀얼 모니터 배치. 한 화면을 주로 쓰면 주 화면을 정면에 두고 보조 화면을 30도로, 비슷하게 쓰면 두 화면이 만나는 곳을 정면에 두고 양쪽을 15도로 꺾는다")
+
+
+def dual_height():
+    c = Canvas(760, 320)
+    K, base = 2.8, 250
+    for x0, title, note, lift in ((14, "아래를 맞추면", "윗변이 어긋나요", 0), (398, "윗변을 맞추면", "시선이 그대로 이어져요", 7)):
+        c.line((x0, base), (x0 + 348, base))
+        for x, w, h, up, name in ((x0 + 10, 60, 34, 0, "27인치"), (x0 + 10 + 60 * K + 6, 49, 27, lift, "22인치")):
+            w, h, y = w * K, h * K, base - (12 + up) * K
+            m = x + w / 2
+            if up: c.rect(m - 40, base - up * K, 80, up * K, fill=TINT)
+            c.rect(m - 6, y, 12, 12 * K - 5); c.rect(m - 28, base - up * K - 5, 56, 5)
+            c.rect(x, y - h, w, h, rx=3)
+            c.text(m, y - h / 2 + 6, name, size=17, anchor="middle", fill=INK)
+        top = base - 46 * K
+        c.line((x0, top), (x0 + 348, top), GREEN, 1.6, dash="6 4")
+        c.text(x0 + 174, 40, title, size=20, anchor="middle", fill=INK, weight=700)
+        c.text(x0 + 174, 72, note, size=18, anchor="middle")
+    c.text(380, 298, "점선 = 큰 모니터의 윗변", size=17, anchor="middle")
+    return c.svg("크기가 다른 두 모니터. 아래를 맞추면 윗변이 어긋나고, 작은 모니터를 올려 윗변을 맞추면 시선이 이어진다")
+
+
+def dual_stand():
+    c = Canvas(760, 270)
+    K = 2.7
+    x, y = 26, 110
+    _slab(c, 190, y + 58, 52 * K, 165, 22 * K, fill=TINT); _slab(c, 172, y + 58, 52 * K, 15, 22 * K, fill=TINT)
+    _slab(c, 178, y + 34, 50 * K, 165, 8); _slab(c, 184, y + 34, 50 * K, 15, 8)
+    c.rect(410, y, 110 * K, 23 * K, fill=TINT)
+    _slab(c, 418, y + 34, 52 * K, 0, 8); _slab(c, 418 + 53 * K, y + 34, 52 * K, 0, 8)
+    c.text(181, 40, "두 판으로 나뉜 받침대", size=20, anchor="middle", fill=INK, weight=700); c.text(181, 246, "꺾고 줄일 수 있어요", size=18, anchor="middle")
+    c.text(558, 40, "한 판 받침대", size=20, anchor="middle", fill=INK, weight=700); c.text(558, 246, "일자로만 놓여요", size=18, anchor="middle")
+    return c.svg("위에서 본 듀얼 모니터 받침대. 두 판으로 나뉜 받침대는 안쪽으로 꺾어 놓을 수 있고, 한 판 받침대는 일자로만 놓인다")
+
+
 if __name__ == "__main__":
     open("kbd-top.svg", "w", encoding="utf-8").write(kbd_top())
     open("kbd-side.svg", "w", encoding="utf-8").write(kbd_side())
@@ -1053,3 +1122,6 @@ if __name__ == "__main__":
     open("arm-measure.svg", "w", encoding="utf-8").write(arm_measure())
     open("arm-frame.svg", "w", encoding="utf-8").write(arm_frame())
     open("arm-plate.svg", "w", encoding="utf-8").write(arm_plate())
+    open("dual-angle.svg", "w", encoding="utf-8").write(dual_angle())
+    open("dual-height.svg", "w", encoding="utf-8").write(dual_height())
+    open("dual-stand.svg", "w", encoding="utf-8").write(dual_stand())
